@@ -16,7 +16,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.presentation.viewmodel.MapViewModel
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -32,7 +32,7 @@ import pro.progr.owlgame.R
 fun SelectLocationScreen(
     mapViewModel: MapViewModel,
     diamondBalance: State<Int>,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     scope: CoroutineScope,
     snackbarHostState: SnackbarHostState,
     onDismiss: () -> Unit

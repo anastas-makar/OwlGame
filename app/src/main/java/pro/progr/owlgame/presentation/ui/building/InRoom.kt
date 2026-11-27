@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.dagger.OwlGameComponent
 import pro.progr.owlgame.R
 import pro.progr.owlgame.domain.model.AnimalModel
@@ -41,7 +41,7 @@ fun InRoom(
     room: RoomModel,
     component: OwlGameComponent,
     fabViewModel: FabViewModel,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     animal: AnimalModel?,
     onOpenCraft: (animalId: String) -> Unit,
     onMap: Boolean = false,

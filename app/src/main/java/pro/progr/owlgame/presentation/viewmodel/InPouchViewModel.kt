@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.PouchItemsModel
 import pro.progr.owlgame.domain.repository.PouchesRepository
 import pro.progr.owlgame.domain.usecase.SavePouchUseCase
@@ -23,7 +23,7 @@ class InPouchViewModel @Inject constructor(
     private var lastLoadedPouchId: String? = null
     private var loadJob: Job? = null
 
-    fun loadInPouch(pouchId: String, diamondDao: PurchaseInterface) {
+    fun loadInPouch(pouchId: String, diamondDao: ExchangeInterface) {
         // если уже загружено и стейт не пустой — не повторяем
         if (pouchId == lastLoadedPouchId && inPouch.value != null) return
 

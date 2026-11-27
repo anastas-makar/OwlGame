@@ -38,7 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.R
 import pro.progr.owlgame.domain.model.BuildingType
 import pro.progr.owlgame.domain.model.LocationWithScenesModel
@@ -59,7 +59,7 @@ import pro.progr.owlgame.presentation.viewmodel.MapViewModel
 @Composable
 fun TownScreen(
     navController: NavHostController,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     mapViewModel: MapViewModel,
     map: State<MapWithDataModel>
 ) {

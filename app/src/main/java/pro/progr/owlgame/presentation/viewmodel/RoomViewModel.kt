@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.FurnitureModel
 import pro.progr.owlgame.domain.repository.FurnitureRepository
 
@@ -32,7 +32,7 @@ class RoomViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) { furnitureRepository.updatePos(id, x, y) }
     }
 
-    fun setFurnitureItem(furniture: FurnitureModel, pI: PurchaseInterface) {
+    fun setFurnitureItem(furniture: FurnitureModel, pI: ExchangeInterface) {
         viewModelScope.launch(Dispatchers.IO) {
             val res = pI.spendDiamonds(furniture.price)
             if(res.isSuccess) {

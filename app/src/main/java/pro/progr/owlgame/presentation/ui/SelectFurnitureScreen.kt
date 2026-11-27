@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.R
 import androidx.compose.runtime.State
 import pro.progr.owlgame.domain.model.FurnitureModel
@@ -51,7 +51,7 @@ import pro.progr.owlgame.presentation.viewmodel.RoomViewModel
 @Composable
 fun SelectFurnitureScreen(roomViewModel: RoomViewModel,
                       fabViewModel: FabViewModel,
-                      diamondDao : PurchaseInterface,
+                      diamondDao : ExchangeInterface,
                       scope : CoroutineScope,
                       snackbarHostState: SnackbarHostState,
                       availableFurniture:  State<List<FurnitureModel>>

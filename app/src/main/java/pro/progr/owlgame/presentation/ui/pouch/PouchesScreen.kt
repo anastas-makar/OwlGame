@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.presentation.ui.PouchesBar
 import pro.progr.owlgame.presentation.ui.PouchesList
 import pro.progr.owlgame.presentation.viewmodel.InPouchViewModel
@@ -35,7 +35,7 @@ fun PouchesScreen(
     navController: NavHostController,
     pouchesViewModel: PouchesViewModel,
     inPouchViewModel: InPouchViewModel,
-    diamondDao: PurchaseInterface
+    diamondDao: ExchangeInterface
 ) {
     LaunchedEffect(Unit) {
         pouchesViewModel.loadPouches()

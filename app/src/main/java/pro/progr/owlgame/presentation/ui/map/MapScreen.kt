@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.R
 import pro.progr.owlgame.dagger.OwlGameComponent
 import pro.progr.owlgame.domain.model.MapWithDataModel
@@ -19,7 +19,7 @@ import pro.progr.owlgame.presentation.viewmodel.dagger.DaggerOccupiedMapViewMode
 @Composable
 fun MapScreen(
     navController: NavHostController,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     component: OwlGameComponent,
     mapViewModel: MapViewModel) {
     val map = mapViewModel.map.collectAsState(initial = MapWithDataModel("", "", "",

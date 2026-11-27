@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.AnimalModel
 import pro.progr.owlgame.domain.model.AnimalStatus
 import pro.progr.owlgame.domain.model.ExpeditionWithDataModel
@@ -185,7 +185,7 @@ class ExpeditionPreparationViewModel @Inject constructor(
 
     fun startExpedition(
         expeditionId: String,
-        diamondDao: PurchaseInterface
+        diamondDao: ExchangeInterface
     ) {
         val state = uiState.value
         val selectedSupplies = state.items

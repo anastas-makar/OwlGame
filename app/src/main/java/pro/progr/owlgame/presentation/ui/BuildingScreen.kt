@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.dagger.OwlGameComponent
 import pro.progr.owlgame.presentation.ui.building.InBuilding
 import pro.progr.owlgame.presentation.ui.fab.ExpandableFloatingActionButton
@@ -25,7 +25,7 @@ import pro.progr.owlgame.presentation.viewmodel.BuildingViewModel
 @Composable
 fun BuildingScreen(
     navController: NavHostController,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     buildingViewModel: BuildingViewModel,
     fabViewModel: FabViewModel,
     component: OwlGameComponent

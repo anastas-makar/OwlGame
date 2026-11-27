@@ -12,7 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.dagger.OwlGameComponent
 import pro.progr.owlgame.domain.model.BuildingWithDataModel
 import pro.progr.owlgame.presentation.ui.fab.FabViewModel
@@ -24,7 +24,7 @@ fun InBuilding(
     data: BuildingWithDataModel,
     component: OwlGameComponent,
     fabViewModel: FabViewModel,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     navController: NavController,
     modifier: Modifier = Modifier) {
     val rooms = remember(data.rooms) { data.rooms.sortedBy { it.roomNumber } }

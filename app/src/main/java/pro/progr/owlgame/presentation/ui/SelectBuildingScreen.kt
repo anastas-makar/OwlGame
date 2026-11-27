@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.R
 import pro.progr.owlgame.domain.model.BuildingType
 import pro.progr.owlgame.domain.model.BuildingModel
@@ -42,7 +42,7 @@ import pro.progr.owlgame.presentation.viewmodel.MapViewModel
 @Composable
 fun SelectBuildingScreen(mapViewModel: MapViewModel,
                          diamondBalance : State<Int>,
-                         diamondDao : PurchaseInterface,
+                         diamondDao : ExchangeInterface,
                          scope : CoroutineScope,
                          snackbarHostState: SnackbarHostState,
                          buildingType: BuildingType

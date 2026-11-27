@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.BuildingModel
 import pro.progr.owlgame.domain.model.BuildingWithAnimalModel
 import pro.progr.owlgame.domain.model.LocationWithScenesModel
@@ -217,7 +217,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun purchase(diamondDao: PurchaseInterface, building: BuildingModel) {
+    fun purchase(diamondDao: ExchangeInterface, building: BuildingModel) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 diamondDao.spendDiamonds(building.price)
@@ -291,7 +291,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    fun purchaseLocation(diamondDao: PurchaseInterface, location: LocationWithScenesModel) {
+    fun purchaseLocation(diamondDao: ExchangeInterface, location: LocationWithScenesModel) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 diamondDao.spendDiamonds(location.price)

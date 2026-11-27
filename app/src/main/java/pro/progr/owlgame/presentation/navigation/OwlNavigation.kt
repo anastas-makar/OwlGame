@@ -7,7 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.dagger.OwlGameComponent
 import pro.progr.owlgame.presentation.ui.animal.AnimalSearchingScreen
 import pro.progr.owlgame.presentation.ui.BuildingScreen
@@ -41,7 +41,7 @@ import pro.progr.owlgame.presentation.viewmodel.dagger.DaggerQuestViewModel
 @Composable
 fun OwlNavigation(startDestination : String = "towns",
                   backToMain : () -> Unit,
-                  diamondDao: PurchaseInterface,
+                  diamondDao: ExchangeInterface,
                   component: OwlGameComponent) {
     val navController = rememberNavController()
     val fabViewModel : FabViewModel = DaggerFabViewModel(component)

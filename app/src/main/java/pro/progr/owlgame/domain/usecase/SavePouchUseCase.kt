@@ -2,7 +2,7 @@ package pro.progr.owlgame.domain.usecase
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.PouchItemsModel
 import javax.inject.Inject
 
@@ -16,7 +16,7 @@ class SavePouchUseCase @Inject constructor(
     private val saveLocationsUseCase: SaveLocationsUseCase) {
 
     suspend operator fun invoke(webPouch: PouchItemsModel,
-                                diamondDao: PurchaseInterface) : PouchItemsModel {
+                                diamondDao: ExchangeInterface) : PouchItemsModel {
         val mapsWithLocalUrls = withContext(Dispatchers.IO) {
             if (webPouch.maps.isNotEmpty()) {
                 saveMapsUseCase(webPouch.maps)
@@ -36,8 +36,15 @@ class SavePouchUseCase @Inject constructor(
         }
 
         if (webPouch.diamonds != null) {
-            withContext(Dispatchers.IO) {
-                diamondDao.spendDiamonds(-webPouch.diamonds.amount)
+            val amount = webPouch.diamonds.amount
+            require(amount >= 0) { "Полученное количество бриллиантов не может быть отрицательным" }
+            if (amount > 0) {
+                val result = withContext(Dispatchers.IO) {
+                    diamondDao.add(amount)
+                }
+                check(result.getOrNull() == true) {
+                    "Не удалось начислить полученные бриллианты: ${result.exceptionOrNull()?.message}"
+                }
             }
         }
 

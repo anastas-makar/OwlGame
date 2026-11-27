@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.diagnostics.Diagnostics
 import pro.progr.owlgame.data.db.OwlGameDatabase
 import pro.progr.owlgame.data.db.dao.AnimalDao
@@ -60,7 +60,7 @@ class ExpeditionsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun startExpedition(
-        diamondDao: PurchaseInterface,
+        diamondDao: ExchangeInterface,
         request: StartExpeditionRequest
     ): Result<Unit> = mutex.withLock {
         runCatching {

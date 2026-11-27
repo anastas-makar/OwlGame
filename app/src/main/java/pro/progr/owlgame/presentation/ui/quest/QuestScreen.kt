@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.R
 import pro.progr.owlgame.presentation.ui.map.LootReceivedDialog
 import pro.progr.owlgame.presentation.viewmodel.QuestViewModel
@@ -34,7 +34,7 @@ import pro.progr.owlgame.presentation.viewmodel.QuestViewModel
 fun QuestScreen(
     navController: NavHostController,
     questViewModel: QuestViewModel,
-    diamondDao: PurchaseInterface
+    diamondDao: ExchangeInterface
 ) {
     val state by questViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }

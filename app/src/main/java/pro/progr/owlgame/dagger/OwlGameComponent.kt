@@ -4,7 +4,7 @@ import android.app.Application
 import dagger.BindsInstance
 import dagger.Component
 import pro.progr.authapi.AuthInterface
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.personalcrypto.PersonalCrypto
 import pro.progr.owlgame.data.dagger.DatabaseModule
 import pro.progr.owlgame.data.dagger.NetworkModule
@@ -96,7 +96,7 @@ interface OwlGameComponent {
         fun gameLocale(gameLocale: GameLocale): Builder
 
         @BindsInstance
-        fun purchaseInterface(purchaseInterface: PurchaseInterface): Builder
+        fun exchangeInterface(exchangeInterface: ExchangeInterface): Builder
 
         fun appModule(owlGameModule: OwlGameModule): Builder
 

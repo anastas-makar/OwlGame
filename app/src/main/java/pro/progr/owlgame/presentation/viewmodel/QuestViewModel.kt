@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pro.progr.diagnostics.Diagnostics
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.QuestOptionModel
 import pro.progr.owlgame.domain.model.QuestPageModel
 import pro.progr.owlgame.domain.repository.LocationsRepository
@@ -156,7 +156,7 @@ class QuestViewModel @Inject constructor(
         }
     }
 
-    fun claimQuestLoot(diamondDao: PurchaseInterface) {
+    fun claimQuestLoot(diamondDao: ExchangeInterface) {
         val rewardPrompt = _uiState.value.rewardPrompt ?: return
 
         viewModelScope.launch(Dispatchers.IO) {

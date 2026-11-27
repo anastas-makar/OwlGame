@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.PouchItemsModel
 import pro.progr.owlgame.domain.repository.AnimalsRepository
 import pro.progr.owlgame.domain.repository.ExpeditionsRepository
@@ -71,7 +71,7 @@ class FreeMapViewModel @Inject constructor(
             initialValue = FreeMapLootUiState()
         )
 
-    fun exploreDungeon(expeditionId: String, diamondDao: PurchaseInterface) {
+    fun exploreDungeon(expeditionId: String, diamondDao: ExchangeInterface) {
         viewModelScope.launch(Dispatchers.IO) {
             isClaimingLoot.value = true
             errorMessage.value = null

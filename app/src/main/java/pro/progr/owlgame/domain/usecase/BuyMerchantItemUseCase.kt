@@ -2,13 +2,13 @@ package pro.progr.owlgame.domain.usecase
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.PouchItemsModel
 import javax.inject.Inject
 
 class BuyMerchantItemUseCase @Inject constructor(
     private val savePouchItemsUseCase: SavePouchItemsUseCase,
-    private val diamondDao: PurchaseInterface
+    private val diamondDao: ExchangeInterface
 ) {
     suspend operator fun invoke(
         item: PouchItemsModel,

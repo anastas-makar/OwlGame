@@ -1,7 +1,7 @@
 package pro.progr.owlgame.domain.repository
 
 import kotlinx.coroutines.flow.Flow
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.ExpeditionModel
 import pro.progr.owlgame.domain.model.ExpeditionWithDataModel
 import pro.progr.owlgame.domain.model.StartExpeditionRequest
@@ -11,7 +11,7 @@ interface ExpeditionsRepository {
     fun getExpeditionWithData(mapId: String) : Flow<ExpeditionWithDataModel?>
 
     suspend fun startExpedition(
-        diamondDao: PurchaseInterface,
+        diamondDao: ExchangeInterface,
         request: StartExpeditionRequest
     ): Result<Unit>
 

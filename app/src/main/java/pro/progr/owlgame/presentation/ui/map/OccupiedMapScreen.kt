@@ -36,7 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import pro.progr.diamondapi.PurchaseInterface
+import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.presentation.ui.MapBar
 import pro.progr.owlgame.presentation.ui.fab.ExpandableFloatingActionButton
 import pro.progr.owlgame.presentation.ui.fab.FabAction
@@ -54,7 +54,7 @@ import pro.progr.owlgame.presentation.viewmodel.OccupiedMapViewModel
 @Composable
 fun OccupiedMapScreen(
     navController: NavHostController,
-    diamondDao: PurchaseInterface,
+    diamondDao: ExchangeInterface,
     mapViewModel: MapViewModel,
     map: State<MapWithDataModel>,
     prepViewModel: ExpeditionPreparationViewModel,
