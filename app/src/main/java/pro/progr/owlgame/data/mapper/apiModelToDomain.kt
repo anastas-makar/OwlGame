@@ -3,6 +3,7 @@ package pro.progr.owlgame.data.mapper
 import pro.progr.owlgame.data.web.AnimalApiModel
 import pro.progr.owlgame.data.web.merchant.MerchantPricePolicyApiModel
 import pro.progr.owlgame.data.web.merchant.MerchantShopApiModel
+import pro.progr.owlgame.data.web.merchant.MerchantIdentityApiModel
 import pro.progr.owlgame.data.web.quest.QuestApiModel
 import pro.progr.owlgame.data.web.quest.QuestOptionApiModel
 import pro.progr.owlgame.data.web.quest.QuestPageApiModel
@@ -11,6 +12,7 @@ import pro.progr.owlgame.domain.model.AnimalModel
 import pro.progr.owlgame.domain.model.AnimalStatus
 import pro.progr.owlgame.domain.model.MerchantPricePolicyModel
 import pro.progr.owlgame.domain.model.MerchantShopModel
+import pro.progr.owlgame.domain.model.MerchantIdentityModel
 import pro.progr.owlgame.domain.model.QuestModel
 import pro.progr.owlgame.domain.model.QuestOptionModel
 import pro.progr.owlgame.domain.model.QuestPageModel
@@ -42,6 +44,13 @@ fun MerchantShopApiModel.toDomain() =
         description = description,
         pricePolicy = pricePolicy.toDomain(),
         items = items.toDomain()
+    )
+
+fun MerchantIdentityApiModel.toDomain() =
+    MerchantIdentityModel(
+        templateId = templateId,
+        imageUrl = imageUrl,
+        previewDescription = previewDescription
     )
 
 fun QuestApiModel.toDomain(): QuestModel {

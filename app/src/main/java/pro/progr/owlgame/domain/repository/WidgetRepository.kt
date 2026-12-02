@@ -3,6 +3,7 @@ package pro.progr.owlgame.domain.repository
 import android.net.Uri
 import kotlinx.coroutines.flow.Flow
 import pro.progr.owlgame.domain.model.AnimalModel
+import pro.progr.owlgame.domain.model.MerchantIdentityModel
 import pro.progr.owlgame.domain.model.MapModel
 
 interface WidgetRepository {
@@ -17,7 +18,7 @@ interface WidgetRepository {
     fun getUri(res : Int) : Uri
     fun getUri(path : String) : Uri
 
-    fun isMerchantAvailable() : Boolean
+    suspend fun getAvailableMerchantIdentity(): MerchantIdentityModel?
 
     fun markMerchantOpened()
 }

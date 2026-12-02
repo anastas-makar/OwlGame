@@ -7,10 +7,12 @@ import pro.progr.owlgame.dagger.OwlGameComponent
 
 @Composable
 inline fun <reified VM : ViewModel> DaggerMerchantShopViewModel(
-    component: OwlGameComponent) : VM {
+    component: OwlGameComponent,
+    templateId: String) : VM {
 
     val factory = component
         .merchantShopViewModelFactory()
+    factory.merchantTemplateId = templateId
 
     return viewModel(factory = factory)
 }

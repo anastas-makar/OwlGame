@@ -70,9 +70,13 @@ fun OwlNavigation(startDestination : String = "towns",
                 diamondDao
             )
         }
-        composable("merchant") {
+        composable(
+            route = "merchant/{templateId}",
+            arguments = listOf(navArgument("templateId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val templateId = backStackEntry.arguments?.getString("templateId") ?: return@composable
             MerchantShopRoute (
-                viewModel = DaggerMerchantShopViewModel(component),
+                viewModel = DaggerMerchantShopViewModel(component, templateId),
                 onBack = backToMain
             )
         }

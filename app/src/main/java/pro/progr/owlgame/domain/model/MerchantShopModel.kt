@@ -7,3 +7,9 @@ data class MerchantShopModel(
     val pricePolicy: MerchantPricePolicyModel,
     val items: PouchItemsModel
 )
+
+data class MerchantIdentityModel(
+    val templateId: String,
+    val imageUrl: String,
+    val previewDescription: String
+)

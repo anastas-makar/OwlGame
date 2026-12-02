@@ -1,5 +1,6 @@
 package pro.progr.owlgame.presentation.viewmodel
 
+import android.net.Uri
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -10,16 +11,20 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import pro.progr.diagnostics.Diagnostics
 import pro.progr.owlgame.R
 import pro.progr.owlgame.domain.model.AnimalModel
+import pro.progr.owlgame.domain.model.MerchantIdentityModel
 import pro.progr.owlgame.domain.repository.WidgetRepository
+import pro.progr.owlgame.diagnostics.reportOwlGameFailure
 import pro.progr.owlgame.presentation.resources.StringProvider
 import pro.progr.owlgame.presentation.ui.model.OwlMenuModel
 import pro.progr.owlgame.presentation.ui.model.WidgetMenuUiState
 
 class WidgetViewModel(
     private val widgetRepository: WidgetRepository,
-    private val stringProvider: StringProvider
+    private val stringProvider: StringProvider,
+    private val diagnostics: Diagnostics
 ) : ViewModel() {
 
     val uiState = mutableStateOf(WidgetMenuUiState())
@@ -41,17 +46,38 @@ class WidgetViewModel(
                     return@collect
                 }
 
-                val items = withContext(Dispatchers.IO) {
-                    MenuListWrapper(
+                val pouchAvailable = withContext(Dispatchers.IO) {
+                    widgetRepository.isPouchAvailable()
+                }
+                val menuWrapper = MenuListWrapper(
                         widgetRepository = widgetRepository,
                         stringProvider = stringProvider,
-                        searchingAnimal = searchingAnimal
-                    ).menuItems
+                        searchingAnimal = searchingAnimal,
+                        pouchAvailable = pouchAvailable
+                    )
+                val baseMenuItems = withContext(Dispatchers.IO) { menuWrapper.menuItems }
+                uiState.value = WidgetMenuUiState(
+                    isLoading = false,
+                    menuItems = baseMenuItems,
+                    hasNotification = searchingAnimal != null || pouchAvailable
+                )
+
+                val identity = withContext(Dispatchers.IO) {
+                    try {
+                        widgetRepository.getAvailableMerchantIdentity()
+                    } catch (error: Throwable) {
+                        diagnostics.reportOwlGameFailure("owl_game_merchant_identity_failure", error)
+                        null
+                    }
+                }
+                val menuItems = withContext(Dispatchers.IO) {
+                    menuWrapper.menuItemsWithMerchant(identity)
                 }
 
                 uiState.value = WidgetMenuUiState(
                     isLoading = false,
-                    menuItems = items
+                    menuItems = menuItems,
+                    hasNotification = searchingAnimal != null || pouchAvailable || identity != null
                 )
             }
         }
@@ -64,17 +90,30 @@ class WidgetViewModel(
     class MenuListWrapper(
         private val widgetRepository: WidgetRepository,
         private val stringProvider: StringProvider,
-        private val searchingAnimal: AnimalModel?
+        private val searchingAnimal: AnimalModel?,
+        private val pouchAvailable: Boolean
     ) {
         val menuItems: ArrayList<OwlMenuModel>
             get() {
                 return ArrayList<OwlMenuModel>()
                     .withAnimalSearching(searchingAnimal)
-                    .withMerchant()
                     .withPouch()
                     .withMaps()
                     .withInventory()
             }
+
+        fun menuItemsWithMerchant(identity: MerchantIdentityModel?): List<OwlMenuModel> {
+            if (identity == null) return menuItems
+            val items = menuItems
+            val merchantItem = OwlMenuModel(
+                text = identity.previewDescription,
+                navigateTo = "owl_navigation/merchant/${identity.templateId}",
+                imageUri = Uri.parse(identity.imageUrl),
+                isRemoteImage = true
+            )
+            items.add(if (searchingAnimal != null) 1 else 0, merchantItem)
+            return items
+        }
 
         private fun ArrayList<OwlMenuModel>.withAnimalSearching(
             animal: AnimalModel?
@@ -112,7 +151,7 @@ class WidgetViewModel(
         }
 
         private fun ArrayList<OwlMenuModel>.withPouch(): ArrayList<OwlMenuModel> {
-            if (widgetRepository.isPouchAvailable()) {
+            if (pouchAvailable) {
                 add(
                     OwlMenuModel(
                         text = stringProvider.getString(R.string.widget_menu_open_pouch),
@@ -137,19 +176,5 @@ class WidgetViewModel(
             return this
         }
 
-        private fun ArrayList<OwlMenuModel>.withMerchant(): ArrayList<OwlMenuModel> {
-            if (widgetRepository.isMerchantAvailable()) {
-                add(
-                    OwlMenuModel(
-                        text = stringProvider.getString(R.string.wandering_merchant_available),
-                        navigateTo = "owl_navigation/merchant",
-                        imageUri = widgetRepository.getUri(R.drawable.merchant)
-                    )
-                )
-
-            }
-
-            return this
-        }
     }
 }

@@ -9,8 +9,8 @@ class GetMerchantShopUseCase @Inject constructor(
     private val merchantRepository: MerchantRepository,
     private val widgetRepository: WidgetRepository
 ) {
-    suspend operator fun invoke(): MerchantShopModel {
-        val shop = merchantRepository.getMerchantShop()
+    suspend operator fun invoke(templateId: String): MerchantShopModel {
+        val shop = merchantRepository.getMerchantShop(templateId)
 
         widgetRepository.markMerchantOpened()
 

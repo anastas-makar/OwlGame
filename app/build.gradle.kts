@@ -29,7 +29,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        version = "0.0.4-alpha"
+        version = "0.0.5-alpha"
     }
 
     buildTypes {
@@ -112,7 +112,7 @@ publishing {
 
             groupId = "pro.progr"
             artifactId = "owlgame"
-            version = "0.0.4-alpha"
+            version = "0.0.5-alpha"
         }
     }
     repositories {

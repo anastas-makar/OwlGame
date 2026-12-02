@@ -1,6 +1,7 @@
 package pro.progr.owlgame.data.web
 
 import pro.progr.owlgame.data.web.merchant.MerchantShopApiModel
+import pro.progr.owlgame.data.web.merchant.MerchantIdentityApiModel
 import pro.progr.owlgame.data.web.pouchitems.PouchItemsDto
 import pro.progr.owlgame.data.web.quest.QuestLootRequest
 import retrofit2.Response
@@ -29,6 +30,11 @@ interface LootApiService {
         @Body request: QuestLootRequest
     ): Response<PouchItemsDto>
 
-    @GET("merchant-shop")
-    suspend fun getMerchantShop(): Response<MerchantShopApiModel>
+    @GET("merchant-shop/{templateId}")
+    suspend fun getMerchantShop(
+        @Path("templateId") templateId: String
+    ): Response<MerchantShopApiModel>
+
+    @GET("merchant-identity")
+    suspend fun getMerchantIdentity(): Response<MerchantIdentityApiModel>
 }

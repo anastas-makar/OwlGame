@@ -20,6 +20,7 @@ import pro.progr.owlgame.presentation.ui.model.merchant.MerchantShopUiState
 import javax.inject.Inject
 
 class MerchantShopViewModel @Inject constructor(
+    private val merchantTemplateId: String,
     private val getMerchantShopUseCase: GetMerchantShopUseCase,
     private val buyMerchantItemUseCase: BuyMerchantItemUseCase,
     private val diamondsProvider: GetDiamondsCountInterface,
@@ -49,7 +50,7 @@ class MerchantShopViewModel @Inject constructor(
             }
 
             runCatching {
-                getMerchantShopUseCase()
+                getMerchantShopUseCase(merchantTemplateId)
             }.reportOwlGameFailure(diagnostics, "owl_game_merchant_load_failure")
                 .onSuccess { shop ->
                 currentShop = shop

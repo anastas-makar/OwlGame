@@ -9,3 +9,9 @@ data class MerchantShopApiModel(
     val pricePolicy: MerchantPricePolicyApiModel,
     val items: PouchItemsDto
 )
+
+data class MerchantIdentityApiModel(
+    val templateId: String,
+    val imageUrl: String,
+    val previewDescription: String
+)

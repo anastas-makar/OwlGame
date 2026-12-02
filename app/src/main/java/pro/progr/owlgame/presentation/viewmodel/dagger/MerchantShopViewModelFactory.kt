@@ -16,9 +16,11 @@ class MerchantShopViewModelFactory @Inject constructor(
     private val diagnostics: Diagnostics
 ): ViewModelProvider.Factory {
 
+    var merchantTemplateId: String = ""
+
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(MerchantShopViewModel::class.java)) {
-            return MerchantShopViewModel(getMerchantShopUseCase,
+            return MerchantShopViewModel(merchantTemplateId, getMerchantShopUseCase,
                 buyMerchantItemUseCase,
                 diamondsProvider,
                 diagnostics) as T

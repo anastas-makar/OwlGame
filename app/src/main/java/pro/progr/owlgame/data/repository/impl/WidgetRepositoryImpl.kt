@@ -12,6 +12,7 @@ import pro.progr.owlgame.data.db.dao.MapDao
 import pro.progr.owlgame.data.mapper.toDomain
 import pro.progr.owlgame.data.preferences.OwlPreferences
 import pro.progr.owlgame.domain.repository.WidgetRepository
+import pro.progr.owlgame.domain.repository.MerchantRepository
 import pro.progr.owlgame.data.util.UriWrapper
 import pro.progr.owlgame.domain.model.AnimalModel
 import pro.progr.owlgame.domain.model.MapModel
@@ -29,7 +30,8 @@ class WidgetRepositoryImpl @Inject constructor(
     private val appMetaDao: AppMetaDao,
     private val mapDao: MapDao,
     private val context: Context,
-    private val clock: Clock
+    private val clock: Clock,
+    private val merchantRepository: MerchantRepository
 ) :  WidgetRepository {
     override fun getRandomMap(): MapModel? {
         return mapDao.getRandomMap()?.toDomain()
@@ -72,7 +74,7 @@ class WidgetRepositoryImpl @Inject constructor(
         return UriWrapper(path).uri
     }
 
-    override fun isMerchantAvailable(): Boolean {
+    override suspend fun getAvailableMerchantIdentity(): pro.progr.owlgame.domain.model.MerchantIdentityModel? {
         val today = LocalDate.now(clock).toEpochDay()
         val storedDay = preferences.getNextMerchantDay()
 
@@ -81,7 +83,21 @@ class WidgetRepositoryImpl @Inject constructor(
             today = today
         )
 
-        return nextMerchantDay == today
+        if (nextMerchantDay != today) {
+            if (preferences.getMerchantIdentityDay() != today) preferences.clearMerchantIdentity()
+            return null
+        }
+
+        if (preferences.getMerchantIdentityDay() == today) {
+            preferences.getMerchantIdentity()?.let { return it }
+            preferences.clearMerchantIdentity()
+        }
+
+        // An identity is valid only for the day it was requested. Never reuse stale catalog data.
+        preferences.clearMerchantIdentity()
+        val identity = merchantRepository.getMerchantIdentity()
+        preferences.setMerchantIdentity(today, identity)
+        return identity
     }
 
     override fun markMerchantOpened() {

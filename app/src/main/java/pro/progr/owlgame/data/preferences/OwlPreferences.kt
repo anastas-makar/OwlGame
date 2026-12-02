@@ -1,6 +1,7 @@
 package pro.progr.owlgame.data.preferences
 
 import android.content.Context
+import pro.progr.owlgame.domain.model.MerchantIdentityModel
 import javax.inject.Inject
 
 class OwlPreferences @Inject constructor(
@@ -53,11 +54,42 @@ class OwlPreferences @Inject constructor(
 
     private companion object {
         const val NEXT_MERCHANT_DAY = "next_merchant_day"
+        const val MERCHANT_IDENTITY_DAY = "merchant_identity_day"
+        const val MERCHANT_TEMPLATE_ID = "merchant_template_id"
+        const val MERCHANT_IMAGE_URL = "merchant_image_url"
+        const val MERCHANT_PREVIEW_DESCRIPTION = "merchant_preview_description"
     }
 
     fun getNextMerchantDay(): Long = prefs.getLong(NEXT_MERCHANT_DAY, -1L)
 
     fun setNextMerchantDay(epochDay: Long) {
         prefs.edit().putLong(NEXT_MERCHANT_DAY, epochDay).apply()
+    }
+
+    fun getMerchantIdentityDay(): Long = prefs.getLong(MERCHANT_IDENTITY_DAY, -1L)
+
+    fun getMerchantIdentity(): MerchantIdentityModel? {
+        val templateId = prefs.getString(MERCHANT_TEMPLATE_ID, null) ?: return null
+        val imageUrl = prefs.getString(MERCHANT_IMAGE_URL, null) ?: return null
+        val preview = prefs.getString(MERCHANT_PREVIEW_DESCRIPTION, null) ?: return null
+        return MerchantIdentityModel(templateId, imageUrl, preview)
+    }
+
+    fun setMerchantIdentity(day: Long, identity: MerchantIdentityModel) {
+        prefs.edit()
+            .putLong(MERCHANT_IDENTITY_DAY, day)
+            .putString(MERCHANT_TEMPLATE_ID, identity.templateId)
+            .putString(MERCHANT_IMAGE_URL, identity.imageUrl)
+            .putString(MERCHANT_PREVIEW_DESCRIPTION, identity.previewDescription)
+            .apply()
+    }
+
+    fun clearMerchantIdentity() {
+        prefs.edit()
+            .remove(MERCHANT_IDENTITY_DAY)
+            .remove(MERCHANT_TEMPLATE_ID)
+            .remove(MERCHANT_IMAGE_URL)
+            .remove(MERCHANT_PREVIEW_DESCRIPTION)
+            .apply()
     }
 }
