@@ -29,6 +29,7 @@ fun MerchantShopContent(
     ) {
         item {
             MerchantHeader(
+                imageUrl = state.merchantImageUrl,
                 description = state.description,
                 diamonds = state.diamonds,
                 currentPrice = state.currentPrice,

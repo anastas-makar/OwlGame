@@ -100,6 +100,15 @@ class WidgetRepositoryImpl @Inject constructor(
         return identity
     }
 
+    override fun getCachedMerchantIdentity(): pro.progr.owlgame.domain.model.MerchantIdentityModel? {
+        val today = LocalDate.now(clock).toEpochDay()
+        if (preferences.getMerchantIdentityDay() != today) {
+            preferences.clearMerchantIdentity()
+            return null
+        }
+        return preferences.getMerchantIdentity()
+    }
+
     override fun markMerchantOpened() {
         val today = LocalDate.now(clock).toEpochDay()
         preferences.setNextMerchantDay(today + merchantDelayDays())

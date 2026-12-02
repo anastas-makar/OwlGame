@@ -20,5 +20,7 @@ interface WidgetRepository {
 
     suspend fun getAvailableMerchantIdentity(): MerchantIdentityModel?
 
+    fun getCachedMerchantIdentity(): MerchantIdentityModel?
+
     fun markMerchantOpened()
 }

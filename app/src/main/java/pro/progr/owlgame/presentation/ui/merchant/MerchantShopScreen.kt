@@ -98,6 +98,7 @@ fun MerchantShopScreen(
 
                 state.sections.all { it.items.isEmpty() } -> {
                     MerchantEmptyContent(
+                        imageUrl = state.merchantImageUrl,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }

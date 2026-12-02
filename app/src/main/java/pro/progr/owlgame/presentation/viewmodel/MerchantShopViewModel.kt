@@ -7,12 +7,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import pro.progr.diagnostics.Diagnostics
 import pro.progr.diamondapi.GetDiamondsCountInterface
 import pro.progr.owlgame.domain.model.MerchantShopModel
 import pro.progr.owlgame.domain.model.PouchItemsModel
 import pro.progr.owlgame.domain.usecase.BuyMerchantItemUseCase
 import pro.progr.owlgame.domain.usecase.GetMerchantShopUseCase
+import pro.progr.owlgame.domain.repository.WidgetRepository
 import pro.progr.owlgame.diagnostics.reportOwlGameFailure
 import pro.progr.owlgame.presentation.mapper.toMerchantSections
 import pro.progr.owlgame.presentation.ui.model.merchant.MerchantItemKey
@@ -22,6 +25,7 @@ import javax.inject.Inject
 class MerchantShopViewModel @Inject constructor(
     private val merchantTemplateId: String,
     private val getMerchantShopUseCase: GetMerchantShopUseCase,
+    private val widgetRepository: WidgetRepository,
     private val buyMerchantItemUseCase: BuyMerchantItemUseCase,
     private val diamondsProvider: GetDiamondsCountInterface,
     private val diagnostics: Diagnostics
@@ -34,6 +38,7 @@ class MerchantShopViewModel @Inject constructor(
 
     private var currentShop: MerchantShopModel? = null
     private var purchaseCount: Int = 0
+    private var merchantImageUrl: String? = null
 
     init {
         observeDiamonds()
@@ -50,6 +55,11 @@ class MerchantShopViewModel @Inject constructor(
             }
 
             runCatching {
+                merchantImageUrl = withContext(Dispatchers.IO) {
+                    widgetRepository.getCachedMerchantIdentity()
+                        ?.takeIf { it.templateId == merchantTemplateId }
+                        ?.imageUrl
+                }
                 getMerchantShopUseCase(merchantTemplateId)
             }.reportOwlGameFailure(diagnostics, "owl_game_merchant_load_failure")
                 .onSuccess { shop ->
@@ -135,6 +145,7 @@ class MerchantShopViewModel @Inject constructor(
             it.copy(
                 title = shop.title,
                 description = shop.description,
+                merchantImageUrl = merchantImageUrl,
                 currentPrice = shop.pricePolicy.priceForPurchaseCount(purchaseCount),
                 sections = shop.items.toMerchantSections(),
                 isLoading = isLoading,
