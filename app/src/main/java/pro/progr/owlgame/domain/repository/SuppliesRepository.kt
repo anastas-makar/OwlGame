@@ -5,6 +5,8 @@ import pro.progr.owlgame.domain.model.SupplyModel
 
 interface SuppliesRepository {
 
+    suspend fun markDeleted(id: String)
+
     suspend fun insert(supplies: List<SupplyModel>)
 
     suspend fun updateAmount(supplyId : String, amount : Int)

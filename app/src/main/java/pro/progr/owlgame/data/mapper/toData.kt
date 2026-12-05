@@ -168,7 +168,8 @@ fun BuildingModel.toData(): Building =
         y = y,
         type = type.toData(),
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 fun SupplyModel.toData(): Supply =
@@ -181,7 +182,8 @@ fun SupplyModel.toData(): Supply =
         effectType = effectType.toData(),
         effectAmount = effectAmount,
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 fun FurnitureModel.toData(): Furniture =
@@ -197,7 +199,8 @@ fun FurnitureModel.toData(): Furniture =
         width = width,
         type = type.toData(),
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 
@@ -262,7 +265,8 @@ fun LocationWithScenesModel.toEntity(mapId: String?) =
         y = y,
         type = type.toData(),
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 fun LocationSceneModel.toData(locationId: String) =

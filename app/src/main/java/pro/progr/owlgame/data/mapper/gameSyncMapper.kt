@@ -23,8 +23,18 @@ fun AnimalSyncDto.toEntity(localImagePath: String, personalCrypto: PersonalCrypt
 )
 
 fun Building.toSyncDto() = BuildingSyncDto(
-    id, name, mapId, price, animalId, streetId, x, y, type,
-    templateId, imageKey
+    id = id,
+    name = name,
+    mapId = mapId,
+    price = price,
+    animalId = animalId,
+    streetId = streetId,
+    x = x,
+    y = y,
+    type = type,
+    templateId = templateId,
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun BuildingSyncDto.toEntity(localImagePath: String) = Building(
@@ -39,7 +49,8 @@ fun BuildingSyncDto.toEntity(localImagePath: String) = Building(
     y = y,
     type = type,
     templateId = templateId,
-    imageKey = imageKey
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun Country.toSyncDto(personalCrypto: PersonalCrypto) =
@@ -97,7 +108,18 @@ fun ExpeditionMedalSyncDto.toEntity(localImagePath: String) = ExpeditionMedal(
 )
 
 fun Furniture.toSyncDto() = FurnitureSyncDto(
-    id, name, price, roomId, x, y, height, width, type, templateId, imageKey
+    id = id,
+    name = name,
+    price = price,
+    roomId = roomId,
+    x = x,
+    y = y,
+    height = height,
+    width = width,
+    type = type,
+    templateId = templateId,
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun FurnitureSyncDto.toEntity(localImagePath: String) = Furniture(
@@ -112,7 +134,8 @@ fun FurnitureSyncDto.toEntity(localImagePath: String) = Furniture(
     width = width,
     type = type,
     templateId = templateId,
-    imageKey = imageKey
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun Garden.toSyncDto() = GardenSyncDto(
@@ -154,7 +177,17 @@ fun GardenItemSyncDto.toEntity(localImagePath: String) = GardenItem(
 )
 
 fun Location.toSyncDto() = LocationSyncDto(
-    id, name, description, mapId, price, x, y, type, templateId, imageKey
+    id = id,
+    name = name,
+    description = description,
+    mapId = mapId,
+    price = price,
+    x = x,
+    y = y,
+    type = type,
+    templateId = templateId,
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun LocationSyncDto.toEntity(localImagePath: String) = Location(
@@ -168,7 +201,8 @@ fun LocationSyncDto.toEntity(localImagePath: String) = Location(
     y = y,
     type = type,
     templateId = templateId,
-    imageKey = imageKey
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun LocationScene.toSyncDto() = LocationSceneSyncDto(
@@ -231,8 +265,14 @@ fun PlantSyncDto.toEntity(localImagePath: String) = Plant(
     imageKey = imageKey
 )
 
-fun Recipe.toSyncDto() = RecipeSyncDto(id, resSupplyId, description, templateId)
-fun RecipeSyncDto.toEntity() = Recipe(id, resSupplyId, description, templateId)
+fun Recipe.toSyncDto() = RecipeSyncDto(
+    id = id,
+    resSupplyId = resSupplyId,
+    description = description,
+    templateId = templateId,
+    deleted = deleted
+)
+fun RecipeSyncDto.toEntity() = Recipe(id, resSupplyId, description, templateId, deleted)
 
 fun RoomEntity.toSyncDto() = RoomSyncDto(
     id, name, buildingId, roomNumber, templateId, imageKey
@@ -255,7 +295,15 @@ fun StreetSyncDto.toEntity(personalCrypto: PersonalCrypto) =
     Street(id, mapId, personalCrypto.decryptGameValue(name), direction, deleted)
 
 fun Supply.toSyncDto() = SupplySyncDto(
-    id, name, description, amount, effectType, effectAmount, templateId, imageKey
+    id = id,
+    name = name,
+    description = description,
+    amount = amount,
+    effectType = effectType,
+    effectAmount = effectAmount,
+    templateId = templateId,
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun SupplySyncDto.toEntity(localImagePath: String) = Supply(
@@ -267,7 +315,8 @@ fun SupplySyncDto.toEntity(localImagePath: String) = Supply(
     effectType = effectType,
     effectAmount = effectAmount,
     templateId = templateId,
-    imageKey = imageKey
+    imageKey = imageKey,
+    deleted = deleted
 )
 
 fun SupplyToRecipe.toSyncDto() = SupplyToRecipeSyncDto(

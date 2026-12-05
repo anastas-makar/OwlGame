@@ -50,5 +50,6 @@ data class Building (
     val y : Float = 0f,
     val type: BuildingType = BuildingType.HOUSE,
     val templateId: String,
-    val imageKey: String
+    val imageKey: String,
+    val deleted: Boolean = false
 )

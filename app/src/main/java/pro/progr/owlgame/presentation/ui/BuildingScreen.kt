@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.Scaffold
+import androidx.compose.material.SnackbarHost
+import androidx.compose.material.SnackbarHostState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -31,10 +34,12 @@ fun BuildingScreen(
     component: OwlGameComponent
 ) {
     val data by buildingViewModel.observe().collectAsStateWithLifecycle(initialValue = null)
+    val snackbarHostState = remember { SnackbarHostState() }
 
 
     data?.let { bWithData ->
         Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 Box(modifier = Modifier.statusBarsPadding()) {
                     BuildingBar(navController, bWithData)
@@ -56,7 +61,8 @@ fun BuildingScreen(
                         component,
                         fabViewModel,
                         diamondDao,
-                        navController)
+                        navController,
+                        snackbarHostState = snackbarHostState)
 
                     if (fabViewModel.fabExpanded.value) {
                         Box(

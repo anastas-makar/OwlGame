@@ -89,6 +89,7 @@ interface CountriesDao {
           INNER JOIN animals ON animals.id = buildings.animalId
           WHERE buildings.animalId = :animalId
             AND buildings.type = 'FORTRESS'
+            AND buildings.deleted = 0
             AND maps.type = 'TOWN'
             AND maps.countryId = :countryId
             AND animals.status = 'PET'

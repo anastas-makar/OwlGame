@@ -17,6 +17,6 @@ interface MapWithDataDao {
     @Transaction
     @Query("SELECT * FROM maps WHERE id IN " +
             "(SELECT DISTINCT mapId FROM buildings " +
-            "WHERE animalId IS NULL AND mapId IS NOT NULL)")
+            "WHERE animalId IS NULL AND mapId IS NOT NULL AND deleted=0)")
     fun getMapsWithUninhabitedBuildings(): Flow<List<MapWithData>>
 }

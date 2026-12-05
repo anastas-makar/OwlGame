@@ -5,6 +5,8 @@ import pro.progr.owlgame.domain.model.GardenItemModel
 import pro.progr.owlgame.domain.model.GardenType
 
 interface GardenItemsRepository {
+    suspend fun markDeleted(id: String)
+
     suspend fun insert(gardenItems: List<GardenItemModel>)
 
     fun observeByGardenId(gardenId: String) : Flow<List<GardenItemModel>>

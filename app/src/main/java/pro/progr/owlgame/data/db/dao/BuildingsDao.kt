@@ -13,22 +13,25 @@ public interface BuildingsDao {
     fun insert(buildings: List<Building>): List<Long>
 
     @Query("UPDATE buildings SET mapId=:mapId," +
-            "x=:x, y=:y WHERE id=:buildingId")
+            "x=:x, y=:y WHERE id=:buildingId AND deleted=0")
     fun setToMap(buildingId: String, mapId: String, x: Float, y: Float): Int
 
 
-    @Query("UPDATE buildings SET x=:x, y=:y WHERE id=:buildingId")
+    @Query("UPDATE buildings SET x=:x, y=:y WHERE id=:buildingId AND deleted=0")
     fun updateOnMap(buildingId: String, x: Float, y: Float): Int
 
-    @Query("UPDATE buildings SET animalId=:animalId WHERE id=:buildingId")
+    @Query("UPDATE buildings SET animalId=:animalId WHERE id=:buildingId AND deleted=0")
     fun updateAnimalId(buildingId: String, animalId: String): Int
 
-    @Query("SELECT * FROM buildings WHERE mapId IS NULL")
+    @Query("SELECT * FROM buildings WHERE mapId IS NULL AND deleted=0")
     fun getAvailable() : Flow<List<Building>>
 
 
-    @Query("SELECT COUNT(*) FROM buildings WHERE animalId IS NULL AND mapId IS NOT NULL")
+    @Query("SELECT COUNT(*) FROM buildings WHERE animalId IS NULL AND mapId IS NOT NULL AND deleted=0")
     fun countUninhabited() : Long
+
+    @Query("UPDATE buildings SET deleted=1 WHERE id=:id")
+    suspend fun markDeleted(id: String)
 
     @Query("UPDATE buildings SET streetId = NULL WHERE streetId = :streetId")
     suspend fun clearStreetForBuildings(streetId: String)

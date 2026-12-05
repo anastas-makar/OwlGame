@@ -15,5 +15,6 @@ data class Supply (
     val effectType : EffectType,
     val effectAmount : Int,
     val templateId: String,
-    val imageKey: String
+    val imageKey: String,
+    val deleted: Boolean = false
 )

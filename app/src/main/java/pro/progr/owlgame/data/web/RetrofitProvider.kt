@@ -9,15 +9,12 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitProvider {
-    private var retrofit : Retrofit? = null
-
     fun provideRetrofit(
         baseUrl: String,
         auth: AuthInterface,
         appMetaDao: AppMetaDao
     ): Retrofit {
-        if (retrofit == null) {
-            val client = OkHttpClient.Builder()
+        val client = OkHttpClient.Builder()
                 //.followSslRedirects(false)
                 // Игровой заголовок должен быть установлен до вычисления подписи.
                 .addInterceptor(GameInstanceIdInterceptor(appMetaDao))
@@ -27,13 +24,10 @@ object RetrofitProvider {
                 //.addInterceptor(loggingInterceptor(isDebug))
                 .addInterceptor(UnauthorizedInterceptor(auth))
                 .build()
-            retrofit = Retrofit.Builder()
-                .baseUrl(baseUrl)
-                .client(client)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-        }
-
-        return retrofit!!
+        return Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
     }
 }

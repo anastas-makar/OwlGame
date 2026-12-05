@@ -32,5 +32,6 @@ data class Furniture (
     val width : Float,
     val type : FurnitureType,
     val templateId: String,
-    val imageKey: String
+    val imageKey: String,
+    val deleted: Boolean = false
 )

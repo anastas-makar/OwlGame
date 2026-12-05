@@ -168,7 +168,7 @@ fun MapWithData.toDomain(): MapWithBuildingsModel =
         type = mapEntity.type.toDomain(),
         templateId = mapEntity.templateId,
         imageKey = mapEntity.imageKey,
-        buildings = buildings.map {
+        buildings = buildings.filterNot { it.deleted }.map {
             it.toDomain()
         }
     )
@@ -185,7 +185,8 @@ fun Building.toDomain(): BuildingModel =
         y = y,
         type = type.toDomain(),
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 fun Animal.toDomain(): AnimalModel =
@@ -265,7 +266,8 @@ fun Supply.toDomain(): SupplyModel =
         effectType = effectType.toDomain(),
         effectAmount = effectAmount,
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 fun Expedition.toDomain(): ExpeditionModel =
@@ -353,7 +355,8 @@ fun Furniture.toDomain() : FurnitureModel =
         width = width,
         type = type.toDomain(),
         templateId = templateId,
-        imageKey = imageKey
+        imageKey = imageKey,
+        deleted = deleted
     )
 
 fun GardenItem.toDomain(): GardenItemModel =
@@ -434,7 +437,8 @@ fun LocationWithScenes.toDomain() =
         type =  location.type.toDomain(),
         scenes = scenes.map { it.toDomain()},
         templateId = location.templateId,
-        imageKey = location.imageKey
+        imageKey = location.imageKey,
+        deleted = location.deleted
     )
 
 fun Country.toDomain() =

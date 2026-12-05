@@ -9,6 +9,6 @@ import pro.progr.owlgame.data.db.embedded.BuildingWithData
 @Dao
 interface BuildingWithDataDao {
     @Transaction
-    @Query("SELECT * FROM buildings WHERE id = :buildingId")
+    @Query("SELECT * FROM buildings WHERE id = :buildingId AND deleted=0")
     fun observeBuildingWithData(buildingId: String): Flow<BuildingWithData>
 }

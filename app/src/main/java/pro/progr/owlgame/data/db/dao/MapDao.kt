@@ -50,6 +50,7 @@ interface MapDao {
           INNER JOIN animals ON animals.id = buildings.animalId
           WHERE buildings.mapId = :mapId
             AND buildings.animalId = :animalId
+            AND buildings.deleted = 0
             AND animals.status = 'PET'
       )
     """

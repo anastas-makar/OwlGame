@@ -15,17 +15,17 @@ interface LocationsDao {
     fun insert(locations: List<Location>): List<Long>
 
     @Transaction
-    @Query("SELECT * FROM locations WHERE mapId = :mapId")
+    @Query("SELECT * FROM locations WHERE mapId = :mapId AND deleted=0")
     fun getWithScenesByMapId(mapId: String): Flow<List<LocationWithScenes>>
 
     @Transaction
-    @Query("SELECT * FROM locations WHERE mapId IS NULL")
+    @Query("SELECT * FROM locations WHERE mapId IS NULL AND deleted=0")
     fun getAvailableWithScenes(): Flow<List<LocationWithScenes>>
 
     @Query("""
         UPDATE locations 
         SET mapId = :mapId, x = :x, y = :y 
-        WHERE id = :locationId
+        WHERE id = :locationId AND deleted=0
     """)
     suspend fun placeLocationOnMap(
         locationId: String,
@@ -34,10 +34,13 @@ interface LocationsDao {
         y: Float
     )
 
+    @Query("UPDATE locations SET deleted=1 WHERE id=:id")
+    suspend fun markDeleted(id: String)
+
     @Query("""
         UPDATE locations 
         SET x = :x, y = :y 
-        WHERE id = :locationId
+        WHERE id = :locationId AND deleted=0
     """)
     suspend fun updateLocationSlot(
         locationId: String,

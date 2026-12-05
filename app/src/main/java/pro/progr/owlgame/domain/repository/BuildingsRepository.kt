@@ -16,6 +16,8 @@ interface BuildingsRepository {
 
     fun updateAnimalId(buildingId: String, animalId: String): Int
 
+    suspend fun markDeleted(id: String)
+
     suspend fun saveBuildings(buildings: List<BuildingModel>)
 
     suspend fun saveBuildingsBundle(

@@ -1,12 +1,3 @@
-import java.util.Properties
-import java.io.FileInputStream
-
-val localProperties = Properties()
-val localPropertiesFile = rootProject.file("local.properties")
-if (localPropertiesFile.exists()) {
-    localProperties.load(FileInputStream(localPropertiesFile))
-}
-
 
 plugins {
     id("com.android.library")
@@ -24,12 +15,9 @@ android {
         minSdk = 26
         targetSdk = 36
 
-        buildConfigField("String", "API_BASE_URL", "\"${localProperties["API_BASE_URL"]}\"")
-        buildConfigField("String", "API_KEY", "\"${localProperties["API_KEY"]}\"")
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        version = "0.0.5-alpha"
+        version = "0.0.6-alpha"
     }
 
     buildTypes {
@@ -40,14 +28,10 @@ android {
                 "proguard-rules.pro"
             )
 
-            buildConfigField("String", "API_BASE_URL", "\"${localProperties["API_BASE_URL"]}\"")
-            buildConfigField("String", "API_KEY", "\"${localProperties["API_KEY"]}\"")
 
         }
         debug {
             isMinifyEnabled = false
-            buildConfigField("String", "API_BASE_URL", "\"${localProperties["API_BASE_URL"]}\"")
-            buildConfigField("String", "API_KEY", "\"${localProperties["API_KEY"]}\"")
         }
     }
     compileOptions {
@@ -60,6 +44,9 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    publishing {
+        singleVariant("release") { withSourcesJar() }
     }
 
 }
@@ -108,16 +95,20 @@ dependencies {
 publishing {
     publications {
         create<MavenPublication>("release") {
-            artifact("$buildDir/outputs/aar/app-release.aar")
-
             groupId = "pro.progr"
             artifactId = "owlgame"
-            version = "0.0.5-alpha"
+            version = "0.0.6-alpha"
+            afterEvaluate { from(components["release"]) }
         }
     }
     repositories {
         maven {
-            url = uri("file://${buildDir}/repo")
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/anastas-makar/OwlGame")
+            credentials {
+                username = (findProperty("gpr.user") ?: System.getenv("GITHUB_USERNAME")).toString()
+                password = (findProperty("gpr.token") ?: System.getenv("GITHUB_TOKEN")).toString()
+            }
         }
     }
 }

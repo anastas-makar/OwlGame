@@ -12,5 +12,6 @@ data class BuildingModel (
     val y : Float = 0f,
     val type: BuildingType,
     val templateId: String,
-    val imageKey: String
+    val imageKey: String,
+    val deleted: Boolean = false
 )

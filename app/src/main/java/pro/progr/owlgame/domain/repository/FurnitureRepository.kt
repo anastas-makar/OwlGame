@@ -5,6 +5,8 @@ import pro.progr.owlgame.domain.model.FurnitureModel
 
 interface FurnitureRepository {
 
+    suspend fun markDeleted(id: String)
+
     suspend fun insert(items: List<FurnitureModel>)
 
     fun observeByRoomId(roomId: String) : Flow<List<FurnitureModel>>

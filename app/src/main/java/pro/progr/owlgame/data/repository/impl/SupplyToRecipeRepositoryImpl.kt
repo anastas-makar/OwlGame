@@ -28,6 +28,8 @@ class SupplyToRecipeRepositoryImpl @Inject constructor(
     private val supplyToRecipeDao: SupplyToRecipeDao
 ) : SupplyToRecipeRepository {
 
+    override suspend fun markRecipeDeleted(id: String) = recipesDao.markDeleted(id)
+
     override suspend fun saveRecipes(
         recipes: List<RecipeWithSuppliesModel>
     ) {
@@ -72,7 +74,16 @@ class SupplyToRecipeRepositoryImpl @Inject constructor(
 
         db.withTransaction {
             suppliesDao.insert(supplyEntities)
-            recipesDao.upsertAll(recipeEntities)
+            val deletedRecipeIds = recipeEntities
+                .mapNotNull { recipe ->
+                    recipe.id.takeIf { recipesDao.getRecipeIncludingDeleted(it)?.deleted == true }
+                }
+                .toSet()
+            recipesDao.upsertAll(
+                recipeEntities.map { recipe ->
+                    if (recipe.id in deletedRecipeIds) recipe.copy(deleted = true) else recipe
+                }
+            )
 
             val recipeIds = recipes.map { it.recipeId }
             supplyToRecipeDao.markDeletedByRecipeIds(recipeIds)
@@ -152,7 +163,8 @@ class SupplyToRecipeRepositoryImpl @Inject constructor(
                     craftable = ingredients.all { it.enough },
                     effectType = result.effectType.toDomain(),
                     effectAmount = result.effectAmount,
-                    templateId = recipe.templateId)
+                    templateId = recipe.templateId,
+                    deleted = recipe.deleted || result.deleted)
             }
         }
     }

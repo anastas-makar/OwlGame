@@ -10,5 +10,6 @@ data class RecipeModel(
     val craftable: Boolean,
     val effectType: EffectType,
     val effectAmount: Int,
-    val templateId: String
+    val templateId: String,
+    val deleted: Boolean = false
 )

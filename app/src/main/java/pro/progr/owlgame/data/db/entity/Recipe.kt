@@ -23,5 +23,6 @@ data class Recipe (
     val id : String,
     val resSupplyId : String,
     val description: String,
-    val templateId: String
+    val templateId: String,
+    val deleted: Boolean = false
 )

@@ -2,6 +2,7 @@ package pro.progr.owlgame.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -21,13 +22,13 @@ import pro.progr.owlgame.presentation.ui.model.InventoryUiState
 import javax.inject.Inject
 
 class InventoryViewModel @Inject constructor(
-    buildingsRepository: BuildingsRepository,
-    locationsRepository: LocationsRepository,
-    furnitureRepository: FurnitureRepository,
-    plantsRepository: PlantsRepository,
-    gardenItemsRepository: GardenItemsRepository,
-    supplyToRecipeRepository: SupplyToRecipeRepository,
-    suppliesRepository: SuppliesRepository
+    private val buildingsRepository: BuildingsRepository,
+    private val locationsRepository: LocationsRepository,
+    private val furnitureRepository: FurnitureRepository,
+    private val plantsRepository: PlantsRepository,
+    private val gardenItemsRepository: GardenItemsRepository,
+    private val supplyToRecipeRepository: SupplyToRecipeRepository,
+    private val suppliesRepository: SuppliesRepository
 ) : ViewModel() {
 
     private val gardenItemsFlow = combine(
@@ -121,6 +122,20 @@ class InventoryViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = InventoryUiState()
     )
+
+    fun deleteItem(item: pro.progr.owlgame.presentation.ui.model.InventoryItemUi) {
+        viewModelScope.launch {
+            when (item.kind) {
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.BUILDING -> buildingsRepository.markDeleted(item.entityId)
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.LOCATION -> locationsRepository.markDeleted(item.entityId)
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.FURNITURE -> furnitureRepository.markDeleted(item.entityId)
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.PLANT -> plantsRepository.markDeleted(item.entityId)
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.GARDEN_ITEM -> gardenItemsRepository.markDeleted(item.entityId)
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.RECIPE -> supplyToRecipeRepository.markRecipeDeleted(item.entityId)
+                pro.progr.owlgame.presentation.ui.model.InventoryItemKind.SUPPLY -> suppliesRepository.markDeleted(item.entityId)
+            }
+        }
+    }
 
     private data class FirstInventoryPart(
         val buildings: List<pro.progr.owlgame.presentation.ui.model.InventoryItemUi>,

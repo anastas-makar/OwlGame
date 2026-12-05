@@ -14,7 +14,7 @@ import kotlinx.coroutines.CancellationException
 import pro.progr.diagnostics.Diagnostics
 import pro.progr.diagnostics.NoOpDiagnostics
 import pro.progr.authapi.AuthInterface
-import pro.progr.owlgame.BuildConfig
+import pro.progr.owlgame.OwlGameConfig
 import pro.progr.owlgame.R
 import pro.progr.owlgame.data.db.OwlGameDatabase
 import pro.progr.owlgame.data.preferences.OwlPreferences
@@ -32,16 +32,19 @@ private const val ANIMAL_CHANNEL_ID = "animal_channel_id"
 
 suspend fun doAnimalArrivalCheckWork(
     applicationContext: Context,
-    auth: AuthInterface
+    auth: AuthInterface,
+    config: OwlGameConfig
 ): ListenableWorker.Result = doAnimalArrivalCheckWork(
     applicationContext = applicationContext,
     auth = auth,
+    config = config,
     diagnostics = NoOpDiagnostics
 )
 
 suspend fun doAnimalArrivalCheckWork(
     applicationContext: Context,
     auth: AuthInterface,
+    config: OwlGameConfig,
     diagnostics: Diagnostics
 ): ListenableWorker.Result = try {
 
@@ -59,7 +62,7 @@ suspend fun doAnimalArrivalCheckWork(
     val animalRepository = AnimalsRepositoryImpl(
         db.animalDao(),
         RetrofitProvider.provideRetrofit(
-            BuildConfig.API_BASE_URL,
+            config.apiBaseUrl,
             auth,
             db.appMetaDao()
         ).create(AnimalApiService::class.java),

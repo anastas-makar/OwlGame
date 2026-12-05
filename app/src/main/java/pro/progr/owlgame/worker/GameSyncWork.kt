@@ -7,7 +7,7 @@ import kotlinx.coroutines.CancellationException
 import pro.progr.diagnostics.Diagnostics
 import pro.progr.diagnostics.NoOpDiagnostics
 import pro.progr.authapi.AuthInterface
-import pro.progr.owlgame.BuildConfig
+import pro.progr.owlgame.OwlGameConfig
 import pro.progr.owlgame.data.db.OwlGameDatabase
 import pro.progr.owlgame.data.repository.impl.GameSyncRepositoryImpl
 import pro.progr.owlgame.data.repository.impl.ImageRepositoryImpl
@@ -25,12 +25,14 @@ suspend fun runGameSync(
     applicationContext: Context,
     auth: AuthInterface,
     personalCrypto: PersonalCrypto,
-    gameLocale: GameLocale
+    gameLocale: GameLocale,
+    config: OwlGameConfig
 ): GameSyncResult = runGameSync(
     applicationContext = applicationContext,
     auth = auth,
     personalCrypto = personalCrypto,
     gameLocale = gameLocale,
+    config = config,
     diagnostics = NoOpDiagnostics
 )
 
@@ -39,11 +41,12 @@ suspend fun runGameSync(
     auth: AuthInterface,
     personalCrypto: PersonalCrypto,
     gameLocale: GameLocale,
+    config: OwlGameConfig,
     diagnostics: Diagnostics
 ): GameSyncResult {
     val db = OwlGameDatabase.getDatabase(applicationContext)
     val api = RetrofitProvider.provideRetrofit(
-        BuildConfig.API_BASE_URL,
+        config.apiBaseUrl,
         auth,
         db.appMetaDao()
     ).create(GameSyncApiService::class.java)
@@ -67,12 +70,14 @@ suspend fun doGameSyncWork(
     applicationContext: Context,
     auth: AuthInterface,
     personalCrypto: PersonalCrypto,
-    gameLocale: GameLocale
+    gameLocale: GameLocale,
+    config: OwlGameConfig
 ): ListenableWorker.Result = doGameSyncWork(
     applicationContext = applicationContext,
     auth = auth,
     personalCrypto = personalCrypto,
     gameLocale = gameLocale,
+    config = config,
     diagnostics = NoOpDiagnostics
 )
 
@@ -81,9 +86,10 @@ suspend fun doGameSyncWork(
     auth: AuthInterface,
     personalCrypto: PersonalCrypto,
     gameLocale: GameLocale,
+    config: OwlGameConfig,
     diagnostics: Diagnostics
 ): ListenableWorker.Result = try {
-    val result = runGameSync(applicationContext, auth, personalCrypto, gameLocale, diagnostics)
+    val result = runGameSync(applicationContext, auth, personalCrypto, gameLocale, config, diagnostics)
     Log.d("GameSync", "Sync result: $result")
     ListenableWorker.Result.success()
 } catch (e: CancellationException) {

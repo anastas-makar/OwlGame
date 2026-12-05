@@ -33,5 +33,6 @@ data class Location (
     val y : Float = 0f,
     val type: LocationType,
     val templateId: String,
-    val imageKey: String
+    val imageKey: String,
+    val deleted: Boolean = false
 )

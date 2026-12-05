@@ -22,6 +22,8 @@ class LocationsRepositoryImpl @Inject constructor(
     val locationScenesDao: LocationScenesDao,
     val database: OwlGameDatabase
 ) : LocationsRepository {
+    override suspend fun markDeleted(id: String) = locationsDao.markDeleted(id)
+
     override suspend fun insert(locations: List<LocationWithScenesModel>) {
         val locationEntities = mutableListOf<Location>()
         val locationSceneEntities = mutableListOf<LocationScene>()

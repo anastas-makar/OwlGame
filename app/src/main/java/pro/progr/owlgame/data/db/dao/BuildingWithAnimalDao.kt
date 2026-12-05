@@ -9,9 +9,9 @@ import pro.progr.owlgame.data.db.embedded.BuildingWithAnimal
 @Dao
 interface BuildingWithAnimalDao {
     @Transaction
-    @Query("SELECT * FROM buildings WHERE mapId = :mapId")
+    @Query("SELECT * FROM buildings WHERE mapId = :mapId AND deleted=0")
     fun getBuildingsWithAnimals(mapId : String) : Flow<List<BuildingWithAnimal>>
     @Transaction
-    @Query("SELECT * FROM buildings")
+    @Query("SELECT * FROM buildings WHERE deleted=0")
     fun getBuildingsWithAnimals() : Flow<List<BuildingWithAnimal>>
 }

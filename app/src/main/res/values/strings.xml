@@ -336,4 +336,11 @@
     <string name="pouch_opened">Pouch opened</string>
     <string name="choose_pouch">Choose a pouch</string>
     <string name="back">Back</string>
+    <string name="inventory_delete_item">Delete item</string>
+    <string name="inventory_delete_title">Delete this item?</string>
+    <string name="inventory_delete_confirmation">This action cannot be undone. The item will be removed from this inventory and synced as deleted.</string>
+    <string name="inventory_no_furniture_available">You have no furniture available to place.</string>
+    <string name="inventory_no_plants_available">You have no plants available to plant.</string>
+    <string name="inventory_no_garden_items_available">You have no items available for the garden.</string>
+    <string name="inventory_no_pool_items_available">You have no items available for the pond.</string>
 </resources>

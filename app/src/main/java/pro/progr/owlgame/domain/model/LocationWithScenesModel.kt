@@ -12,5 +12,6 @@ data class LocationWithScenesModel(
     val type: LocationType,
     val scenes: List<LocationSceneModel>,
     val templateId: String,
-    val imageKey: String
+    val imageKey: String,
+    val deleted: Boolean = false
 )

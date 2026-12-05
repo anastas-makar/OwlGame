@@ -39,4 +39,9 @@
 
 Отчёты не должны содержать идентификаторы пользователей и игровых сущностей, токены, ключи, тела запросов/ответов или содержимое игрового состояния. При публикации приложения проверьте, что реализация `Diagnostics` в конкретном приложении удаляет потенциально чувствительные сообщения исключений.
 
-Текущая версия модуля с диагностикой — `0.0.3-alpha`. Сначала опубликуйте её, затем обновите зависимость `pro.progr:owlgame` в основном приложении.
+Публикуемый Maven-артефакт: `pro.progr:owlgame:0.0.6-alpha`. Перед следующим изменением увеличьте версию в `app/build.gradle.kts`; workflow публикует именно её в GitHub Packages.
+
+
+### Runtime API configuration
+
+The host application supplies `OwlGameConfig(apiBaseUrl)` through the module's Dagger component builder. The URL must use HTTPS and end with `/`. Service endpoints are not embedded in this library's AAR. GitHub Actions publishes the release artifact to GitHub Packages using `GITHUB_TOKEN`; private dependency packages must grant this repository read access.

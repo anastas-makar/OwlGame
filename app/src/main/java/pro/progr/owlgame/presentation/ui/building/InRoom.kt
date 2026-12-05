@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.dagger.OwlGameComponent
 import pro.progr.owlgame.R
@@ -44,26 +45,29 @@ fun InRoom(
     diamondDao: ExchangeInterface,
     animal: AnimalModel?,
     onOpenCraft: (animalId: String) -> Unit,
+    snackbarHostState: SnackbarHostState,
     onMap: Boolean = false,
 ) {
     val roomViewModel = DaggerRoomViewModel<RoomViewModel>(component, room.id)
     val furniture = roomViewModel.furnitureItems.collectAsState(initial = emptyList())
     val availableFurniture = roomViewModel.availableFurnitureItems.collectAsState(initial = emptyList())
 
-    val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val noFurnitureMessage = stringResource(R.string.inventory_no_furniture_available)
 
     fabViewModel.fabActions.value = listOf(
         FabAction(
             text = stringResource(R.string.place_furniture),
             color = Color.DarkGray,
+            available = availableFurniture.value.isNotEmpty(),
+            onUnavailableClick = { scope.launch { snackbarHostState.showSnackbar(noFurnitureMessage) } },
             onClick = {
                 roomViewModel.selectFurnitureItemState.value = true
             }
         )
     )
 
-    fabViewModel.showFab.value = onMap && availableFurniture.value.isNotEmpty()
+    fabViewModel.showFab.value = onMap
 
     val hasRefrigerator = furniture.value.any { it.type == FurnitureType.REFRIGERATOR }
     val canOpenCraft = hasRefrigerator && animal != null && animal.status == AnimalStatus.PET

@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -53,22 +56,31 @@ fun GardenItems(
     garden: GardenModel,
     component: OwlGameComponent,
     fabViewModel: FabViewModel,
+    snackbarHostState: SnackbarHostState,
     onMap: Boolean = false
 ) {
     val vm = DaggerGardenZoneViewModel<GardenZoneViewModel>(component, garden.id, garden.gardenType)
     val items = vm.gardenItems.collectAsState(initial = emptyList())
     val availableItems = vm.availableGardenItems.collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    val unavailableMessage = stringResource(
+        if (garden.gardenType == pro.progr.owlgame.domain.model.GardenType.POOL)
+            R.string.inventory_no_pool_items_available
+        else R.string.inventory_no_garden_items_available
+    )
     fabViewModel.fabActions.value = listOf(
         FabAction(
             text = stringResource(R.string.plant),
             color = Color.DarkGray,
+            available = availableItems.value.isNotEmpty(),
+            onUnavailableClick = { scope.launch { snackbarHostState.showSnackbar(unavailableMessage) } },
             onClick = {
                 vm.selectGardenItemsState.value = true
             }
         )
     )
 
-    fabViewModel.showFab.value = onMap && availableItems.value.isNotEmpty()
+    fabViewModel.showFab.value = onMap
 
     var harvestGardenItem by remember { mutableStateOf<GardenItemModel?>(null) }
 

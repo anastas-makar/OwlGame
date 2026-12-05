@@ -9,4 +9,5 @@ data class SupplyModel(
     val effectType : EffectType,
     val effectAmount : Int,
     val templateId: String,
-    val imageKey: String)
+    val imageKey: String,
+    val deleted: Boolean = false)

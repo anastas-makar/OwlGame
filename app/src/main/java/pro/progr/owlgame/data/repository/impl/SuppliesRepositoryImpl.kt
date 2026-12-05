@@ -14,6 +14,8 @@ class SuppliesRepositoryImpl @Inject constructor(
     private val suppliesDao: SuppliesDao
 ) : SuppliesRepository {
 
+    override suspend fun markDeleted(id: String) = suppliesDao.markDeleted(id)
+
     override suspend fun insert(supplies: List<SupplyModel>) {
         suppliesDao.insert(supplies.map { s -> s.toData() })
     }

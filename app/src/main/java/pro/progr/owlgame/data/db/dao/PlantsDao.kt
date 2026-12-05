@@ -13,7 +13,7 @@ public interface PlantsDao {
     fun insert(plants: List<Plant>): List<Long>
 
     @Query("UPDATE plants SET gardenId=:gardenId " +
-            " WHERE id=:itemId")
+            " WHERE id=:itemId AND deleted=0")
     fun setToGarden(itemId: String, gardenId: String): Int
 
     @Query("""
@@ -25,7 +25,7 @@ public interface PlantsDao {
             ELSE readiness + :delta
           END
         WHERE readiness < 1.0
-          AND gardenId IS NOT NULL
+          AND gardenId IS NOT NULL AND deleted=0
         """)
     suspend fun addReadinessToAllPlanted(delta: Float): Int
 

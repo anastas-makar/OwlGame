@@ -55,6 +55,8 @@ class BuildingsRepositoryImpl @Inject constructor(
         return buildingsDao.updateAnimalId(buildingId, animalId)
     }
 
+    override suspend fun markDeleted(id: String) = buildingsDao.markDeleted(id)
+
     override suspend fun saveBuildings(buildings: List<BuildingModel>) {
         buildingsDao.insert(buildings.map { it.toData() })
     }

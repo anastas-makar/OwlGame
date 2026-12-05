@@ -6,6 +6,8 @@ import pro.progr.owlgame.domain.model.RecipeModel
 import pro.progr.owlgame.domain.model.RecipeWithSuppliesModel
 
 interface SupplyToRecipeRepository {
+    suspend fun markRecipeDeleted(id: String)
+
     suspend fun saveRecipes(
         recipes: List<RecipeWithSuppliesModel>
     )

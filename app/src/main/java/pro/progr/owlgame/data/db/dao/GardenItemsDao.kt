@@ -14,16 +14,16 @@ public interface GardenItemsDao {
     fun insert(gardenItems: List<GardenItem>): List<Long>
 
     @Query("UPDATE garden_items SET gardenId=:gardenId " +
-            " WHERE id=:itemId")
+            " WHERE id=:itemId AND deleted=0")
     fun setToGarden(itemId: String, gardenId: String): Int
 
-    @Query("UPDATE garden_items SET x=:x, y=:y WHERE id=:itemId")
+    @Query("UPDATE garden_items SET x=:x, y=:y WHERE id=:itemId AND deleted=0")
     fun updatePosition(itemId: String, x: Float, y: Float): Int
 
-    @Query("SELECT * FROM garden_items WHERE gardenId IS NULL AND gardenType = :gardenType")
+    @Query("SELECT * FROM garden_items WHERE gardenId IS NULL AND gardenType = :gardenType AND deleted=0")
     fun getAvailable(gardenType: GardenType) : Flow<List<GardenItem>>
 
-    @Query("SELECT * FROM garden_items WHERE gardenId=:gardenId")
+    @Query("SELECT * FROM garden_items WHERE gardenId=:gardenId AND deleted=0")
     fun observeByGardenId(gardenId : String) : Flow<List<GardenItem>>
 
     @Query("""
@@ -35,10 +35,13 @@ public interface GardenItemsDao {
             ELSE readiness + :delta
           END
         WHERE readiness < 1.0
-          AND gardenId IS NOT NULL
+          AND gardenId IS NOT NULL AND deleted=0
         """)
     suspend fun addReadinessToAllPlanted(delta: Float): Int
 
-    @Query("UPDATE garden_items SET readiness=0.0 WHERE id = :itemId")
+    @Query("UPDATE garden_items SET deleted=1 WHERE id=:id")
+    suspend fun markDeleted(id: String)
+
+    @Query("UPDATE garden_items SET readiness=0.0 WHERE id = :itemId AND deleted=0")
     suspend fun flushReadinessForItem(itemId: String)
 }

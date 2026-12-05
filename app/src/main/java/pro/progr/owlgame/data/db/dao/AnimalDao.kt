@@ -93,6 +93,7 @@ interface AnimalDao {
     WHERE maps.countryId = :countryId
       AND maps.type = 'TOWN'
       AND buildings.type = 'FORTRESS'
+      AND buildings.deleted = 0
       AND animals.status IN ('PET', 'EXPEDITION', 'FUGITIVE')
     ORDER BY animals.name
     """

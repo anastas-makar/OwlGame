@@ -1,6 +1,7 @@
 package pro.progr.owlgame.presentation.ui.inventory
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,10 +28,11 @@ import pro.progr.owlgame.presentation.ui.model.InventoryItemUi
 
 @Composable
 fun InventoryItemCard(
-    item: InventoryItemUi
+    item: InventoryItemUi,
+    onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         elevation = 3.dp,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     ) {

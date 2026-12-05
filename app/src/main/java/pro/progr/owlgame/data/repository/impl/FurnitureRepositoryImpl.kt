@@ -13,6 +13,8 @@ class FurnitureRepositoryImpl @Inject constructor(
     private val furnitureDao: FurnitureDao
 ) : FurnitureRepository {
 
+    override suspend fun markDeleted(id: String) = furnitureDao.markDeleted(id)
+
     override suspend fun insert(items: List<FurnitureModel>) {
         furnitureDao.insert(items.map { it.toData() })
     }

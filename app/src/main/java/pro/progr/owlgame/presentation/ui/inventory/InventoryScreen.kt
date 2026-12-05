@@ -48,7 +48,8 @@ fun InventoryScreen(
         )
 
         InventoryContent(
-            categories = uiState.categories
+            categories = uiState.categories,
+            onDelete = inventoryViewModel::deleteItem
         )
     }
 }

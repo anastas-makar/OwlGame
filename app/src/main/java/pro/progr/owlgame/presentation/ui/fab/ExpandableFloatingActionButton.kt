@@ -55,16 +55,20 @@ fun ExpandableFloatingActionButton(
         }
 
         FloatingActionButton(
-            onClick = { onExpandedChange(!expanded) },
+            onClick = {
+                val unavailableAction = actions.singleOrNull()?.takeIf { !it.available }
+                if (unavailableAction != null) unavailableAction.onUnavailableClick?.invoke()
+                else onExpandedChange(!expanded)
+            },
             content = {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = "Add",
-                    tint = MaterialTheme.colors.surface,
+                    tint = if (actions.isNotEmpty() && actions.all { !it.available }) Color.DarkGray else MaterialTheme.colors.surface,
                     modifier = Modifier.rotate(rotation)
                 )
             },
-            backgroundColor = Color.DarkGray,
+            backgroundColor = if (actions.isNotEmpty() && actions.all { !it.available }) Color.LightGray else Color.DarkGray,
             shape = MaterialTheme.shapes.small.copy(CornerSize(percent = 10))
         )
     }

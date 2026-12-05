@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.material.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,7 +27,8 @@ fun InBuilding(
     fabViewModel: FabViewModel,
     diamondDao: ExchangeInterface,
     navController: NavController,
-    modifier: Modifier = Modifier) {
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState) {
     val rooms = remember(data.rooms) { data.rooms.sortedBy { it.roomNumber } }
     val gardens = remember(data.gardens) { data.gardens.sortedBy { it.gardenNumber } }
 
@@ -63,10 +65,12 @@ fun InBuilding(
                     DaggerBuildingFacadeViewModel(component, data.animal?.id)
                 )
                 is GalleryItem.RoomItem -> InRoom(s.room, component, fabViewModel, diamondDao,
+                    snackbarHostState = snackbarHostState,
                     onMap = data.mapId != null,
                     animal = data.animal,
                     onOpenCraft = { animalId -> navController.navigate("craft/$animalId")})
                 is GalleryItem.GardenItem -> InGardenZone(s.garden, component, fabViewModel,
+                    snackbarHostState = snackbarHostState,
                     onMap = data.mapId != null)
                 null -> Unit
             }

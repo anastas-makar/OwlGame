@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -53,11 +56,14 @@ fun KitchenGardenItems(
     garden: GardenModel,
     component: OwlGameComponent,
     fabViewModel: FabViewModel,
+    snackbarHostState: SnackbarHostState,
     onMap: Boolean = false
 ) {
     val vm = DaggerKitchenGardenViewModel<KitchenGardenViewModel>(component, garden.id)
     val items = vm.plants.collectAsState(initial = emptyList())
     val availablePlants = vm.availablePlants.collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    val noPlantsMessage = stringResource(R.string.inventory_no_plants_available)
 
     var harvestPlant by remember { mutableStateOf<PlantModel?>(null) }
 
@@ -81,13 +87,15 @@ fun KitchenGardenItems(
         FabAction(
             text = stringResource(R.string.plant_a_plant),
             color = Color.DarkGray,
+            available = availablePlants.value.isNotEmpty(),
+            onUnavailableClick = { scope.launch { snackbarHostState.showSnackbar(noPlantsMessage) } },
             onClick = {
                 vm.selectPlantState.value = true
             }
         )
     )
 
-    fabViewModel.showFab.value = onMap && availablePlants.value.isNotEmpty()
+    fabViewModel.showFab.value = onMap
 
     val sorted = remember(items.value) {
         items.value

@@ -4,6 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import pro.progr.owlgame.domain.model.LocationWithScenesModel
 
 interface LocationsRepository {
+    suspend fun markDeleted(id: String)
+
     suspend fun insert(locations: List<LocationWithScenesModel>)
 
     fun getLocationsWithScenesByMapId(mapId: String): Flow<List<LocationWithScenesModel>>

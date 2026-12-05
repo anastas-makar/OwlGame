@@ -13,6 +13,8 @@ import javax.inject.Inject
 class GardenItemsRepositoryImpl @Inject constructor(
     private val gardenItemsDao: GardenItemsDao
 ) : GardenItemsRepository {
+    override suspend fun markDeleted(id: String) = gardenItemsDao.markDeleted(id)
+
     override suspend fun insert(gardenItems: List<GardenItemModel>) {
         gardenItemsDao.insert(gardenItems.map {it.toData()})
     }

@@ -342,4 +342,11 @@
     <string name="pouch_opened">Вы открыли мешочек</string>
     <string name="choose_pouch">Выберите мешочек</string>
     <string name="back">Назад</string>
+    <string name="inventory_delete_item">Удалить предмет</string>
+    <string name="inventory_delete_title">Удалить этот предмет?</string>
+    <string name="inventory_delete_confirmation">Действие нельзя отменить. Предмет исчезнет из инвентаря, а удаление синхронизируется с сервером.</string>
+    <string name="inventory_no_furniture_available">Нет мебели, которую можно поставить.</string>
+    <string name="inventory_no_plants_available">Нет растений, которые можно посадить.</string>
+    <string name="inventory_no_garden_items_available">Нет предметов для сада.</string>
+    <string name="inventory_no_pool_items_available">Нет предметов для пруда.</string>
 </resources>

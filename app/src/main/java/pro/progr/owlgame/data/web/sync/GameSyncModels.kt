@@ -81,7 +81,8 @@ data class BuildingSyncDto(
     val type: BuildingType,
     val templateId: String,
     val imageKey: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val deleted: Boolean = false
 )
 
 data class CountrySyncDto(
@@ -146,7 +147,8 @@ data class FurnitureSyncDto(
     val type: FurnitureType,
     val templateId: String,
     val imageKey: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val deleted: Boolean = false
 )
 
 data class GardenSyncDto(
@@ -189,7 +191,8 @@ data class LocationSyncDto(
     val type: LocationType,
     val templateId: String,
     val imageKey: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val deleted: Boolean = false
 )
 
 data class LocationSceneSyncDto(
@@ -237,7 +240,8 @@ data class RecipeSyncDto(
     val id: String,
     val resSupplyId: String,
     val description: String,
-    val templateId: String
+    val templateId: String,
+    val deleted: Boolean = false
 )
 
 data class RoomSyncDto(
@@ -267,7 +271,8 @@ data class SupplySyncDto(
     val effectAmount: Int,
     val templateId: String,
     val imageKey: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val deleted: Boolean = false
 )
 
 data class SupplyToRecipeSyncDto(

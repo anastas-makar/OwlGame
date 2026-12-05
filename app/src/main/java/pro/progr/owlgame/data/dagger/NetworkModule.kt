@@ -3,7 +3,7 @@ package pro.progr.owlgame.data.dagger
 import dagger.Module
 import dagger.Provides
 import pro.progr.authapi.AuthInterface
-import pro.progr.owlgame.BuildConfig
+import pro.progr.owlgame.OwlGameConfig
 import pro.progr.owlgame.data.db.dao.AppMetaDao
 import pro.progr.owlgame.data.web.AnimalApiService
 import pro.progr.owlgame.data.web.LootApiService
@@ -21,12 +21,7 @@ class NetworkModule {
     @Provides
     @Singleton
     @Named("baseUrl")
-    fun provideBaseUrl(): String = BuildConfig.API_BASE_URL
-
-    @Provides
-    @Singleton
-    @Named("apiKey")
-    fun provideApiKey(): String = BuildConfig.API_KEY
+    fun provideBaseUrl(config: OwlGameConfig): String = config.apiBaseUrl
 
     @Provides
     @Singleton
