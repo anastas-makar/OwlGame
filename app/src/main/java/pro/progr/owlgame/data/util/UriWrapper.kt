@@ -11,5 +11,8 @@ class UriWrapper(val uri: Uri) {
         "android.resource://${context.packageName}/drawable/" +
                 context.resources.getResourceEntryName(resource)))
 
-    constructor(resource: String) : this(Uri.fromFile(File(resource)))
+    constructor(resource: String) : this(
+        if (Uri.parse(resource).scheme != null) Uri.parse(resource)
+        else Uri.fromFile(File(resource))
+    )
 }

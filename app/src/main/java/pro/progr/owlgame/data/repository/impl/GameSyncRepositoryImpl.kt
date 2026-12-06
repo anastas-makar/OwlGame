@@ -15,6 +15,8 @@ import pro.progr.owlgame.data.db.INITIAL_RESTORE_COMPLETED_META_KEY
 import pro.progr.owlgame.data.db.dao.AppMetaDao
 import pro.progr.owlgame.data.db.dao.GameSyncDao
 import pro.progr.owlgame.data.db.dao.OutboxDao
+import pro.progr.owlgame.data.db.entity.PendingImageDownload
+import pro.progr.owlgame.data.db.dao.PendingImageDownloadDao
 import pro.progr.owlgame.data.mapper.*
 import pro.progr.owlgame.data.web.GameApiContract
 import pro.progr.owlgame.data.web.sync.GameBackupRequest
@@ -38,6 +40,7 @@ class GameSyncRepositoryImpl @Inject constructor(
     private val db: OwlGameDatabase,
     private val syncDao: GameSyncDao,
     private val outboxDao: OutboxDao,
+    private val pendingImageDownloadDao: PendingImageDownloadDao,
     private val appMetaDao: AppMetaDao,
     private val apiService: GameSyncApiService,
     private val imageRepository: ImageRepository,
@@ -88,32 +91,44 @@ class GameSyncRepositoryImpl @Inject constructor(
         val data = restore.data
 
         // Картинки скачиваем до Room-транзакции: транзакцию нельзя держать во время сети.
-        val localImages = downloadRestoreImages(data)
+        val imageDownloads = downloadRestoreImages(data)
+        imageDownloads.failed.forEach {
+            diagnostics.breadcrumb("game_sync: image_deferred imageKey=${it.imageKey}")
+        }
+        imageDownloads.missingUrlKeys.forEach {
+            diagnostics.breadcrumb("game_sync: image_missing_url imageKey=$it")
+        }
+        fun localImage(imageKey: String) =
+            imageDownloads.localPaths[imageKey] ?: imageRepository.pendingImageUri()
 
         db.withTransaction {
             // Порядок важен из-за foreign keys.
             syncDao.insertCountries(data.countries.map { it.toEntity(personalCrypto) })
             syncDao.insertAnimals(data.animals.map {
-                it.toEntity(localImages.getValue(it.imageKey), personalCrypto)
+                it.toEntity(localImage(it.imageKey), personalCrypto)
             })
             syncDao.insertMaps(data.maps.map {
-                it.toEntity(localImages.getValue(it.imageKey), personalCrypto)
+                it.toEntity(localImage(it.imageKey), personalCrypto)
             })
             syncDao.insertStreets(data.streets.map { it.toEntity(personalCrypto) })
-            syncDao.insertBuildings(data.buildings.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertRooms(data.rooms.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertGardens(data.gardens.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertSupplies(data.supplies.map { it.toEntity(localImages.getValue(it.imageKey)) })
+            syncDao.insertBuildings(data.buildings.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertRooms(data.rooms.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertGardens(data.gardens.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertSupplies(data.supplies.map { it.toEntity(localImage(it.imageKey)) })
             syncDao.insertRecipes(data.recipes.map { it.toEntity() })
             syncDao.insertSupplyToRecipes(data.supplyToRecipes.map { it.toEntity() })
-            syncDao.insertPlants(data.plants.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertGardenItems(data.gardenItems.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertFurniture(data.furniture.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertLocations(data.locations.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertLocationScenes(data.locationScenes.map { it.toEntity(localImages.getValue(it.imageKey)) })
+            syncDao.insertPlants(data.plants.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertGardenItems(data.gardenItems.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertFurniture(data.furniture.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertLocations(data.locations.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertLocationScenes(data.locationScenes.map { it.toEntity(localImage(it.imageKey)) })
             syncDao.insertExpeditions(data.expeditions.map { it.toEntity() })
-            syncDao.insertEnemies(data.enemies.map { it.toEntity(localImages.getValue(it.imageKey)) })
-            syncDao.insertExpeditionMedals(data.expeditionMedals.map { it.toEntity(localImages.getValue(it.imageKey)) })
+            syncDao.insertEnemies(data.enemies.map { it.toEntity(localImage(it.imageKey)) })
+            syncDao.insertExpeditionMedals(data.expeditionMedals.map { it.toEntity(localImage(it.imageKey)) })
+
+            if (imageDownloads.failed.isNotEmpty()) {
+                pendingImageDownloadDao.insertAll(imageDownloads.failed)
+            }
 
             // INSERT-триггеры во время restore создадут outbox. Эти записи уже есть
             // на сервере в snapshot, поэтому отправлять их обратно не надо.
@@ -209,17 +224,26 @@ class GameSyncRepositoryImpl @Inject constructor(
         return if (ids.isEmpty()) emptyList() else loader(ids)
     }
 
-    private suspend fun downloadRestoreImages(data: GameSyncData): Map<String, String> {
+    private data class ImageDownloadResults(
+        val localPaths: Map<String, String>,
+        val failed: List<PendingImageDownload>,
+        val missingUrlKeys: Set<String>
+    )
+
+    private suspend fun downloadRestoreImages(data: GameSyncData): ImageDownloadResults {
         val refs = linkedMapOf<String, String>()
+        val missingUrlKeys = linkedSetOf<String>()
 
         fun add(imageKey: String, imageUrl: String?) {
-            val url = requireNotNull(imageUrl) {
-                "Restore response has no imageUrl for imageKey=$imageKey"
+            if (imageUrl == null) {
+                if (imageKey !in refs) missingUrlKeys += imageKey
+                return
             }
-            val previous = refs.putIfAbsent(imageKey, url)
-            require(previous == null || previous == url) {
-                "Restore contains different URLs for imageKey=$imageKey: $previous and $url"
+            val previous = refs.putIfAbsent(imageKey, imageUrl)
+            require(previous == null || previous == imageUrl) {
+                "Restore contains different URLs for imageKey=$imageKey: $previous and $imageUrl"
             }
+            missingUrlKeys -= imageKey
         }
 
         data.animals.forEach { add(it.imageKey, it.imageUrl) }
@@ -237,15 +261,45 @@ class GameSyncRepositoryImpl @Inject constructor(
         data.supplies.forEach { add(it.imageKey, it.imageUrl) }
 
         val semaphore = Semaphore(4)
-        return coroutineScope {
+        val results = coroutineScope {
             refs.map { (imageKey, imageUrl) ->
                 async {
-                    semaphore.withPermit {
-                        imageKey to imageRepository.saveImageLocally(imageUrl, imageKey)
+                    try {
+                        val path = semaphore.withPermit {
+                            imageRepository.saveImageLocally(imageUrl, imageKey)
+                        }
+                        imageKey to Result.success(path)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        imageKey to Result.failure<String>(e)
                     }
                 }
             }.awaitAll().toMap()
         }
+
+        val localPaths = results.mapNotNull { (imageKey, result) ->
+            result.getOrNull()?.let { imageKey to it }
+        }.toMap()
+        results.forEach { (imageKey, result) ->
+            result.exceptionOrNull()?.let {
+                diagnostics.reportNonFatal(
+                    it,
+                    issueKey = "owl_game_image_download_initial_failure"
+                )
+            }
+        }
+        val failed = refs.mapNotNull { (imageKey, imageUrl) ->
+            val error = results.getValue(imageKey).exceptionOrNull() ?: return@mapNotNull null
+            PendingImageDownload(
+                imageKey = imageKey,
+                imageUrl = imageUrl,
+                attempts = 1,
+                lastError = error.message?.take(500),
+                lastAttemptAtEpochMs = System.currentTimeMillis()
+            )
+        }
+        return ImageDownloadResults(localPaths, failed, missingUrlKeys)
     }
 
     companion object {

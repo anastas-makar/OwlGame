@@ -1,6 +1,7 @@
 package pro.progr.owlgame.data.repository.impl
 
 import android.content.Context
+import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -15,6 +16,14 @@ import java.util.concurrent.ConcurrentHashMap
 class ImageRepositoryImpl @Inject constructor(
     private val context: Context
 ) : ImageRepository {
+
+    override fun pendingImageUri(): String = Uri.Builder()
+        .scheme("android.resource")
+        .authority(context.packageName)
+        .appendPath("drawable")
+        .appendPath("image_pending")
+        .build()
+        .toString()
 
     override suspend fun saveImageLocally(
         imageUrl: String,

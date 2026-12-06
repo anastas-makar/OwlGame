@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import pro.progr.owlgame.data.db.dao.AnimalDao
 import pro.progr.owlgame.data.db.dao.AppMetaDao
 import pro.progr.owlgame.data.db.dao.GameSyncDao
 import pro.progr.owlgame.data.db.dao.OutboxDao
+import pro.progr.owlgame.data.db.dao.PendingImageDownloadDao
 import pro.progr.owlgame.data.db.dao.BuildingWithAnimalDao
 import pro.progr.owlgame.data.db.dao.BuildingWithDataDao
 import pro.progr.owlgame.data.db.dao.BuildingsDao
@@ -33,6 +35,7 @@ import pro.progr.owlgame.data.db.dao.SupplyToRecipeDao
 import pro.progr.owlgame.data.db.entity.Animal
 import pro.progr.owlgame.data.db.entity.AppMeta
 import pro.progr.owlgame.data.db.entity.Outbox
+import pro.progr.owlgame.data.db.entity.PendingImageDownload
 import pro.progr.owlgame.data.db.entity.ExpeditionMedal
 import pro.progr.owlgame.data.db.entity.Building
 import pro.progr.owlgame.data.db.entity.Country
@@ -72,8 +75,9 @@ import java.util.UUID
     LocationScene::class,
     Country::class,
     Outbox::class,
-    AppMeta::class],
-    version = 1, exportSchema = false)
+    AppMeta::class,
+    PendingImageDownload::class],
+    version = 2, exportSchema = false)
 abstract class OwlGameDatabase : RoomDatabase() {
 
     abstract fun townWithDataDao(): MapWithDataDao
@@ -125,6 +129,8 @@ abstract class OwlGameDatabase : RoomDatabase() {
 
     abstract fun gameSyncDao(): GameSyncDao
 
+    abstract fun pendingImageDownloadDao(): PendingImageDownloadDao
+
     companion object {
 
         private val SYNC_TABLES = listOf(
@@ -172,6 +178,21 @@ abstract class OwlGameDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `pending_image_downloads` (
+                        `imageKey` TEXT NOT NULL,
+                        `imageUrl` TEXT NOT NULL,
+                        `attempts` INTEGER NOT NULL,
+                        `lastError` TEXT,
+                        `lastAttemptAtEpochMs` INTEGER,
+                        PRIMARY KEY(`imageKey`)
+                    )""".trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: OwlGameDatabase? = null
 
@@ -182,6 +203,7 @@ abstract class OwlGameDatabase : RoomDatabase() {
                     OwlGameDatabase::class.java,
                     "owl_game_database"
                 )
+                    .addMigrations(MIGRATION_1_2)
                     .addCallback(object : RoomDatabase.Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)

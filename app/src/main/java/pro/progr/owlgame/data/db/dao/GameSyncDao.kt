@@ -115,4 +115,45 @@ interface GameSyncDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertExpeditionMedals(items: List<ExpeditionMedal>)
+
+    // Image-only updates are local cache updates. The caller removes only the
+    // outbox rows created by these triggers and preserves pre-existing edits.
+    @Query("UPDATE animals SET imagePath = :path WHERE imageKey = :imageKey")
+    suspend fun updateAnimalImage(imageKey: String, path: String)
+
+    @Query("UPDATE maps SET imagePath = :path WHERE imageKey = :imageKey")
+    suspend fun updateMapImage(imageKey: String, path: String)
+
+    @Query("UPDATE buildings SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateBuildingImage(imageKey: String, path: String)
+
+    @Query("UPDATE enemies SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateEnemyImage(imageKey: String, path: String)
+
+    @Query("UPDATE expedition_medals SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateExpeditionMedalImage(imageKey: String, path: String)
+
+    @Query("UPDATE furniture SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateFurnitureImage(imageKey: String, path: String)
+
+    @Query("UPDATE gardens SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateGardenImage(imageKey: String, path: String)
+
+    @Query("UPDATE garden_items SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateGardenItemImage(imageKey: String, path: String)
+
+    @Query("UPDATE locations SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateLocationImage(imageKey: String, path: String)
+
+    @Query("UPDATE location_scenes SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateLocationSceneImage(imageKey: String, path: String)
+
+    @Query("UPDATE plants SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updatePlantImage(imageKey: String, path: String)
+
+    @Query("UPDATE rooms SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateRoomImage(imageKey: String, path: String)
+
+    @Query("UPDATE supplies SET imageUrl = :path WHERE imageKey = :imageKey")
+    suspend fun updateSupplyImage(imageKey: String, path: String)
 }

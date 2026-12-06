@@ -2,6 +2,7 @@ package pro.progr.owlgame.worker
 
 import android.content.Context
 import androidx.work.Constraints
+import androidx.work.BackoffPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
@@ -19,6 +20,9 @@ internal const val LEGACY_ANIMAL_WORK_NAME = "CheckBuildingsWork"
 
 @PublishedApi
 internal const val GAME_SYNC_WORK_NAME = "GameSyncWork"
+
+@PublishedApi
+internal const val IMAGE_DOWNLOAD_WORK_NAME = "GameImageDownloadWork"
 
 object GameWorkerSetup {
 
@@ -77,5 +81,21 @@ object GameWorkerSetup {
 
     fun cancelOneTimeGameSync(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(GAME_SYNC_WORK_NAME)
+    }
+
+    fun enqueuePendingImageDownloads(context: Context) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+        val request = OneTimeWorkRequestBuilder<GameImageDownloadWorker>()
+            .setConstraints(constraints)
+            .setInitialDelay(30, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            IMAGE_DOWNLOAD_WORK_NAME,
+            ExistingWorkPolicy.KEEP,
+            request
+        )
     }
 }

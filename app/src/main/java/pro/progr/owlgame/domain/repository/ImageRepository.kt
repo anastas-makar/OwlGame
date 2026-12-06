@@ -6,5 +6,7 @@ interface ImageRepository {
         imageKey: String
     ): String
 
+    fun pendingImageUri(): String
+
 }
 

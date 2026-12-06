@@ -55,6 +55,7 @@ suspend fun runGameSync(
         db = db,
         syncDao = db.gameSyncDao(),
         outboxDao = db.outboxDao(),
+        pendingImageDownloadDao = db.pendingImageDownloadDao(),
         appMetaDao = db.appMetaDao(),
         apiService = api,
         imageRepository = ImageRepositoryImpl(applicationContext),
@@ -63,7 +64,11 @@ suspend fun runGameSync(
         diagnostics = diagnostics
     )
 
-    return syncRepository.sync()
+    val result = syncRepository.sync()
+    if (db.pendingImageDownloadDao().hasPending()) {
+        GameWorkerSetup.enqueuePendingImageDownloads(applicationContext)
+    }
+    return result
 }
 
 suspend fun doGameSyncWork(
