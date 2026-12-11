@@ -2,16 +2,21 @@ package pro.progr.owlgame.data.repository.impl
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import pro.progr.owlgame.domain.repository.ImageRepository
+import pro.progr.owlgame.data.db.OwlGameDatabase
+import pro.progr.owlgame.data.db.entity.PendingImageDownload
+import pro.progr.owlgame.worker.GameWorkerSetup
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 
 class ImageRepositoryImpl @Inject constructor(
     private val context: Context
@@ -54,6 +59,48 @@ class ImageRepositoryImpl @Inject constructor(
                 imageUrl = imageUrl,
                 imageKey = imageKey
             )
+        }
+    }
+
+    override suspend fun saveImageLocallyOrDefer(
+        imageUrl: String,
+        imageKey: String
+    ): String {
+        return try {
+            saveImageLocally(imageUrl, imageKey)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val now = System.currentTimeMillis()
+            OwlGameDatabase.getDatabase(context)
+                .pendingImageDownloadDao()
+                .insertAll(
+                    listOf(
+                        PendingImageDownload(
+                            imageKey = imageKey,
+                            imageUrl = imageUrl,
+                            attempts = 1,
+                            lastError = e.message?.take(500),
+                            lastAttemptAtEpochMs = now
+                        )
+                    )
+                )
+            Log.w(TAG, "Image download deferred for imageKey=$imageKey", e)
+            pendingImageUri()
+        }
+    }
+
+    override suspend fun enqueuePendingImageDownloads() {
+        try {
+            val queue = OwlGameDatabase.getDatabase(context).pendingImageDownloadDao()
+            if (queue.hasPending()) {
+                GameWorkerSetup.enqueuePendingImageDownloads(context)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The durable queue remains in Room; GameSyncWork schedules it on its next pass.
+            Log.w(TAG, "Unable to schedule pending image downloads", e)
         }
     }
 
@@ -144,6 +191,8 @@ class ImageRepositoryImpl @Inject constructor(
     }
 
     companion object {
+
+        private const val TAG = "ImageRepository"
 
         private val httpClient = OkHttpClient()
 

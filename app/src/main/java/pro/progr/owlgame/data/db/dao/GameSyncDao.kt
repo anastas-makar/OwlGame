@@ -156,4 +156,21 @@ interface GameSyncDao {
 
     @Query("UPDATE supplies SET imageUrl = :path WHERE imageKey = :imageKey")
     suspend fun updateSupplyImage(imageKey: String, path: String)
+
+    @Query("""
+        SELECT EXISTS(SELECT 1 FROM animals WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM maps WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM buildings WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM enemies WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM expedition_medals WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM furniture WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM gardens WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM garden_items WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM locations WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM location_scenes WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM plants WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM rooms WHERE imageKey = :imageKey)
+            OR EXISTS(SELECT 1 FROM supplies WHERE imageKey = :imageKey)
+    """)
+    suspend fun hasImageReference(imageKey: String): Boolean
 }

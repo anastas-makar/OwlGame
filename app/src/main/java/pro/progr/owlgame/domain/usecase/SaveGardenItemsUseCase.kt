@@ -13,11 +13,11 @@ class SaveGardenItemsUseCase @Inject constructor(private val gardenItemsReposito
     suspend operator fun invoke(gardenItemsInPouch: List<GardenItemWithSupplyModel>): List<GardenItemWithSupplyModel> {
         val gardenItemsConverted : List<GardenItemWithSupplyModel> = gardenItemsInPouch.map {
             it.copy(
-                imageUrl = imageRepository.saveImageLocally(
+                imageUrl = imageRepository.saveImageLocallyOrDefer(
                     imageUrl = it.imageUrl,
                     imageKey = it.imageKey),
                 supply = it.supply.copy(
-                    imageUrl = imageRepository.saveImageLocally(
+                    imageUrl = imageRepository.saveImageLocallyOrDefer(
                         imageUrl = it.supply.imageUrl,
                         imageKey = it.supply.imageKey)
                 )

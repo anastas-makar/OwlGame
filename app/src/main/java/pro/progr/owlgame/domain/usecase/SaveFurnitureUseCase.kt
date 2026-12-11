@@ -12,7 +12,7 @@ class SaveFurnitureUseCase @Inject constructor(
     suspend operator fun invoke(furnitureInPouch: List<FurnitureModel>): List<FurnitureModel> {
         val furnitureConverted = furnitureInPouch.map { furniture ->
             furniture.copy(
-                imageUrl = imageRepository.saveImageLocally(
+                imageUrl = imageRepository.saveImageLocallyOrDefer(
                     imageUrl = furniture.imageUrl,
                     imageKey = furniture.imageKey)
             )

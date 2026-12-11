@@ -11,7 +11,7 @@ class SaveRecipesUseCase @Inject constructor(private val supplyToRecipeRepositor
     suspend operator fun invoke(recipes: List<RecipeWithSuppliesModel>): List<RecipeWithSuppliesModel> {
         val savedRecipes = recipes.map { recipe ->
             val resultSupplyImageUrl = imageRepository
-                .saveImageLocally(
+                .saveImageLocallyOrDefer(
                     imageUrl = recipe.resultSupply.imageUrl,
                     imageKey = recipe.resultSupply.imageKey)
             recipe.copy(
@@ -19,7 +19,7 @@ class SaveRecipesUseCase @Inject constructor(private val supplyToRecipeRepositor
                 resultSupply = recipe.resultSupply.copy(imageUrl = resultSupplyImageUrl),
                 ingredients = recipe.ingredients.map { ing -> ing.copy(
                     supplyModel = ing.supplyModel.copy(
-                        imageUrl = imageRepository.saveImageLocally(
+                        imageUrl = imageRepository.saveImageLocallyOrDefer(
                             imageUrl = ing.supplyModel.imageUrl,
                             imageKey = ing.supplyModel.imageKey)
                     )

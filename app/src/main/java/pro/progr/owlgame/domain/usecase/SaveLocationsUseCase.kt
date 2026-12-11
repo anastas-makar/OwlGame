@@ -10,12 +10,12 @@ class SaveLocationsUseCase @Inject constructor(private val locationsRepository: 
     suspend operator fun invoke(locationsInPouch: List<LocationWithScenesModel>): List<LocationWithScenesModel> {
         val locationsConverted = locationsInPouch.map {
             it.copy(
-                imageUrl = imageRepository.saveImageLocally(
+                imageUrl = imageRepository.saveImageLocallyOrDefer(
                     imageUrl = it.imageUrl,
                     imageKey = it.imageKey),
                 scenes = it.scenes.map { scene ->
                     scene.copy(
-                        imageUrl = imageRepository.saveImageLocally(
+                        imageUrl = imageRepository.saveImageLocallyOrDefer(
                             imageUrl = scene.imageUrl,
                             imageKey = scene.imageKey)
                     )

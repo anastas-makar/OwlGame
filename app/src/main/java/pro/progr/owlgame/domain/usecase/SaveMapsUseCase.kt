@@ -12,31 +12,31 @@ class SaveMapsUseCase @Inject constructor(
     suspend operator fun invoke(maps: List<MapWithDataModel>): List<MapWithDataModel> {
         val convertedMaps = maps.map { model ->
             model.copy(
-                imageUrl = imageRepository.saveImageLocally(
+                imageUrl = imageRepository.saveImageLocallyOrDefer(
                     imageUrl = model.imageUrl,
                     imageKey = model.imageKey),
                 expedition = model.expedition?.copy(
                     enemies = model.expedition.enemies.map {
                         it.copy(
-                            imageUrl = imageRepository.saveImageLocally(
+                            imageUrl = imageRepository.saveImageLocallyOrDefer(
                                 imageUrl = it.imageUrl,
                                 imageKey = it.imageKey)
                         )
                     },
                     medal = model.expedition.medal.copy(
-                        imageUrl = imageRepository.saveImageLocally(
+                        imageUrl = imageRepository.saveImageLocallyOrDefer(
                             imageUrl = model.expedition.medal.imageUrl,
                             imageKey = model.expedition.medal.imageKey)
                     )
                 ),
                 locations = model.locations.map { location ->
                     location.copy(
-                        imageUrl = imageRepository.saveImageLocally(
+                        imageUrl = imageRepository.saveImageLocallyOrDefer(
                             imageUrl = location.imageUrl,
                             imageKey = location.imageKey),
                         scenes = location.scenes.map { scene ->
                             scene.copy(
-                                imageUrl = imageRepository.saveImageLocally(
+                                imageUrl = imageRepository.saveImageLocallyOrDefer(
                                     imageUrl = scene.imageUrl,
                                     imageKey = scene.imageKey)
                             )

@@ -3,6 +3,7 @@ package pro.progr.owlgame.domain.usecase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import pro.progr.owlgame.domain.model.PouchItemsModel
+import pro.progr.owlgame.domain.repository.ImageRepository
 import javax.inject.Inject
 
 class SavePouchItemsUseCase @Inject constructor(
@@ -12,7 +13,8 @@ class SavePouchItemsUseCase @Inject constructor(
     private val saveGardenItemsUseCase: SaveGardenItemsUseCase,
     private val saveFurnitureUseCase: SaveFurnitureUseCase,
     private val saveRecipesUseCase: SaveRecipesUseCase,
-    private val saveLocationsUseCase: SaveLocationsUseCase
+    private val saveLocationsUseCase: SaveLocationsUseCase,
+    private val imageRepository: ImageRepository
 ) {
     suspend operator fun invoke(items: PouchItemsModel): PouchItemsModel =
         withContext(Dispatchers.IO) {
@@ -36,6 +38,8 @@ class SavePouchItemsUseCase @Inject constructor(
 
             val locationsWithLocalUrls =
                 if (items.locations.isNotEmpty()) saveLocationsUseCase(items.locations) else emptyList()
+
+            imageRepository.enqueuePendingImageDownloads()
 
             items.copy(
                 maps = mapsWithLocalUrls,

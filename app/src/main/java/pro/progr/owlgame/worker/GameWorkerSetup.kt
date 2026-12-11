@@ -94,7 +94,7 @@ object GameWorkerSetup {
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             IMAGE_DOWNLOAD_WORK_NAME,
-            ExistingWorkPolicy.KEEP,
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
             request
         )
     }

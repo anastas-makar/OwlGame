@@ -58,7 +58,16 @@ class GameImageDownloadWorker(
                 )
                 Log.w(TAG, "Image download deferred for imageKey=$imageKey", error)
             } else {
-                applyDownloadedImage(db, imageKey, path)
+                val updated = applyDownloadedImage(db, imageKey, path)
+                if (!updated) {
+                    failureCount++
+                    queueDao.recordFailure(
+                        imageKey = imageKey,
+                        error = "No saved game row references this image yet",
+                        attemptedAt = System.currentTimeMillis()
+                    )
+                    Log.d(TAG, "Image ready; waiting for game row imageKey=$imageKey")
+                }
             }
         }
 
@@ -70,11 +79,13 @@ class GameImageDownloadWorker(
         db: OwlGameDatabase,
         imageKey: String,
         localPath: String
-    ) {
-        db.withTransaction {
+    ): Boolean {
+        return db.withTransaction {
+            val syncDao = db.gameSyncDao()
+            if (!syncDao.hasImageReference(imageKey)) return@withTransaction false
+
             val outboxBefore = db.outboxDao().getSync()
                 .mapTo(HashSet()) { it.id }
-            val syncDao = db.gameSyncDao()
             syncDao.updateAnimalImage(imageKey, localPath)
             syncDao.updateMapImage(imageKey, localPath)
             syncDao.updateBuildingImage(imageKey, localPath)
@@ -98,6 +109,7 @@ class GameImageDownloadWorker(
                 db.outboxDao().clearSync(outboxCreatedByImageUpdate)
             }
             db.pendingImageDownloadDao().delete(imageKey)
+            true
         }
     }
 

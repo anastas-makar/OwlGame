@@ -11,18 +11,18 @@ class SaveBuildingsUseCase @Inject constructor(private val buildingsRepository: 
     suspend operator fun invoke(buildings: List<BuildingWithDataModel>): List<BuildingWithDataModel> {
         val savedBuildings = buildings.map { building ->
             building.copy(
-                imageUrl = imageRepository.saveImageLocally(
+                imageUrl = imageRepository.saveImageLocallyOrDefer(
                     imageUrl = building.imageUrl,
                     imageKey =  building.imageKey),
                 rooms = building.rooms.map { room ->
                     room.copy(
-                        imageUrl = imageRepository.saveImageLocally(
+                        imageUrl = imageRepository.saveImageLocallyOrDefer(
                             imageUrl = room.imageUrl,
                             imageKey = room.imageKey)
                     )
                 },
                 gardens = building.gardens.map { garden ->
-                    garden.copy(imageUrl = imageRepository.saveImageLocally(
+                    garden.copy(imageUrl = imageRepository.saveImageLocallyOrDefer(
                         imageUrl = garden.imageUrl,
                         imageKey = garden.imageKey))
                 }

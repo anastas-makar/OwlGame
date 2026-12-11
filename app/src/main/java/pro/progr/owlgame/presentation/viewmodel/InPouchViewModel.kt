@@ -1,5 +1,6 @@
 package pro.progr.owlgame.presentation.viewmodel
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,13 +33,19 @@ class InPouchViewModel @Inject constructor(
             // опционально: показать "загрузка"
             inPouch.value = null
 
-            val webPouch = withContext(Dispatchers.IO) {
-                pouchesRepository.getInPouch(pouchId).getOrNull()
-            } ?: return@launch
+            try {
+                val webPouch = withContext(Dispatchers.IO) {
+                    pouchesRepository.getInPouch(pouchId).getOrNull()
+                } ?: return@launch
 
-            val newPouch = savePouchUseCase(webPouch, diamondDao)
-            inPouch.value = newPouch
-            lastLoadedPouchId = pouchId
+                val newPouch = savePouchUseCase(webPouch, diamondDao)
+                inPouch.value = newPouch
+                lastLoadedPouchId = pouchId
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("InPouchViewModel", "Failed to save opened pouch; pouchId=$pouchId", e)
+            }
         }
     }
 }

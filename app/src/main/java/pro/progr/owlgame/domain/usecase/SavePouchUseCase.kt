@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import pro.progr.diamondapi.ExchangeInterface
 import pro.progr.owlgame.domain.model.PouchItemsModel
+import pro.progr.owlgame.domain.repository.ImageRepository
 import javax.inject.Inject
 
 class SavePouchUseCase @Inject constructor(
@@ -13,7 +14,8 @@ class SavePouchUseCase @Inject constructor(
     private val saveGardenItemsUseCase: SaveGardenItemsUseCase,
     private val saveFurnitureUseCase: SaveFurnitureUseCase,
     private val saveRecipesUseCase: SaveRecipesUseCase,
-    private val saveLocationsUseCase: SaveLocationsUseCase) {
+    private val saveLocationsUseCase: SaveLocationsUseCase,
+    private val imageRepository: ImageRepository) {
 
     suspend operator fun invoke(webPouch: PouchItemsModel,
                                 diamondDao: ExchangeInterface) : PouchItemsModel {
@@ -71,6 +73,8 @@ class SavePouchUseCase @Inject constructor(
                 saveLocationsUseCase(webPouch.locations)
             } else emptyList()
         }
+
+        imageRepository.enqueuePendingImageDownloads()
 
         return PouchItemsModel(
             buildings = buildingsWithLocalUrls,
