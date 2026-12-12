@@ -17,7 +17,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        version = "0.0.8-alpha"
+        version = "0.1.0-alpha"
     }
 
     buildTypes {
@@ -97,7 +97,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "pro.progr"
             artifactId = "owlgame"
-            version = "0.0.8-alpha"
+            version = "0.1.0-alpha"
             afterEvaluate { from(components["release"]) }
         }
     }

@@ -83,6 +83,15 @@ object GameWorkerSetup {
         WorkManager.getInstance(context).cancelUniqueWork(GAME_SYNC_WORK_NAME)
     }
 
+    /** Cancels account-bound game work before its local data is cleared. */
+    fun cancelAccountWork(context: Context) {
+        val workManager = WorkManager.getInstance(context.applicationContext)
+        workManager.cancelUniqueWork(ANIMAL_ARRIVAL_WORK_NAME)
+        workManager.cancelUniqueWork(LEGACY_ANIMAL_WORK_NAME)
+        workManager.cancelUniqueWork(GAME_SYNC_WORK_NAME)
+        workManager.cancelUniqueWork(IMAGE_DOWNLOAD_WORK_NAME)
+    }
+
     fun enqueuePendingImageDownloads(context: Context) {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
